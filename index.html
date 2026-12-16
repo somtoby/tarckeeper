@@ -19,7 +19,7 @@ header .who{margin-left:auto;font-size:14px;opacity:.9}
 .demo{background:var(--acc);color:#fff;font-size:13px;padding:4px 16px}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:34px;height:34px;flex:none}.brand b{font-size:20px;font-weight:800;line-height:1}.brand small{display:block;font-size:12px;opacity:.85}
 .shell{display:grid;grid-template-columns:220px minmax(0,1fr)}
-nav{display:flex;flex-direction:column;gap:4px;padding:12px 8px;background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;align-self:start;min-height:calc(100vh - 90px)}
+nav{display:flex;flex-direction:column;gap:4px;padding:12px 8px;background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;align-self:start;min-height:calc(100vh / var(--z,1) - 90px)}
 nav button{border:0;background:none;padding:10px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;position:relative}
 nav button .ic{font-size:18px;width:22px;text-align:center}
 nav button.on{background:var(--pri2);color:var(--pri);font-weight:600}
@@ -82,6 +82,9 @@ label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
 .upl input{display:none}
 .filled{box-shadow:0 0 0 2px #e0b040 !important;background:#fffbea !important}
 @media(max-width:600px){h1{font-size:24px}.hide-sm{display:none}}
+body.solo .shell{display:block}
+body.solo main{min-height:calc(100vh / var(--z,1));display:flex;flex-direction:column;justify-content:center;padding:16px}
+body.solo main>.card{margin:0 auto!important;width:100%}
 </style>
 </head>
 <body>
@@ -107,6 +110,9 @@ const api=async(fn,...a)=>{try{return await Live[fn](...a)}catch(e){toast(e.mess
 
 
 /* ========== Helpers ========== */
+/* Scale the whole app with the window on desktop; phones and tablets stay at 1 */
+const fit=()=>{const w=innerWidth,z=w>=1000?Math.max(.9,Math.min(1.6,w/1280)):1;document.documentElement.style.setProperty('--z',z);document.body.style.zoom=z===1?'':z};
+fit();addEventListener('resize',fit);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)};
@@ -319,7 +325,7 @@ const Live={org:null,user:null,
 };
 
 /* ========== Sign-in, clinic choice and the public patient form ========== */
-const shell=on=>{['header','nav','#demoBar'].forEach(s=>{const el=document.querySelector(s);if(el)el.style.display=on?'':'none'})};
+const shell=on=>{document.body.classList.toggle('solo',!on);['header','nav','#demoBar'].forEach(s=>{const el=document.querySelector(s);if(el)el.style.display=on?'':'none'})};
 function signInScreen(msg){shell(false);$('#view').innerHTML=`<div class="card" style="max-width:420px;margin:40px auto"><h1 style="margin-top:0">tarcKeeper</h1><p class="mut">Clinic staff sign in here. Each clinic sees only its own records.</p>
   <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p" style="margin-top:8px;display:block">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
   <div class="row" style="margin-top:12px"><button class="btn p">Sign in</button></div></form><p class="mut" id="sim">${esc(msg||'Your clinic owner sets up your login. Ask them if you do not have one.')}</p></div>`;
