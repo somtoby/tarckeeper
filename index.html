@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tarcKeeper · Eye clinic records</title>
+<meta name="claude:search" content="A staff-only records app for a small optometry clinic, shown with made-up demo patients. Staff search patients, open a record with past eye exams and spectacle prescriptions, add a revisit on a form laid out like the paper exam sheet, send intake form links, and check records read from photos of old paper forms. Clean teal and white clinical look, similar to a simple eye-care EMR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f7,#0e1416);--card:light-dark(#fff,#151d20);--ink:light-dark(#14201f,#e6eeee);--mut:light-dark(#5b6b6a,#9fb1b0);--line:light-dark(#dbe4e3,#263235);--pri:#0b6e6e;--pri2:light-dark(#e3f2f1,#12302f);--acc:#e8590c;--ok:#1f8a4c;--warn:light-dark(#fff4e5,#3a2a12);--warnink:light-dark(#8a4b00,#ffc777)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{font-size:20px;font-weight:800}
+header .who{margin-left:auto;font-size:14px;opacity:.9}
+.demo{background:var(--acc);color:#fff;font-size:13px;padding:4px 16px}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:34px;height:34px;flex:none}.brand b{font-size:20px;font-weight:800;line-height:1}.brand small{display:block;font-size:12px;opacity:.85}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr)}
+nav{display:flex;flex-direction:column;gap:4px;padding:12px 8px;background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;align-self:start;min-height:calc(100vh - 90px)}
+nav button{border:0;background:none;padding:10px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;position:relative}
+nav button .ic{font-size:18px;width:22px;text-align:center}
+nav button.on{background:var(--pri2);color:var(--pri);font-weight:600}
+@media(min-width:700px){nav button .sm{display:none}}
+@media(max-width:699px){.shell{display:block}main{padding-bottom:90px}
+ nav{position:fixed;bottom:0;left:0;right:0;top:auto;min-height:0;flex-direction:row;justify-content:space-around;padding:4px 2px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:8}
+ nav button{flex-direction:column;gap:0;font-size:11px;padding:4px 2px;width:auto;flex:1;justify-content:center;text-align:center}nav button .lg{display:none}
+ nav button .badge{position:absolute;top:0;right:18%;font-size:10px;margin:0}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:var(--card);padding:6px 12px;cursor:pointer;min-height:38px}.seg button.on{background:var(--pri);color:#fff}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.pc{border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:var(--card)}.pc:hover{border-color:var(--pri)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:800;flex:none}
+.gh{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-weight:700}.gh .n{color:var(--mut);font-weight:400;font-size:14px}
+.badge{background:var(--acc);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h1{font-size:30px;line-height:1.1;margin:4px 0 12px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px;color:var(--pri)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 10px;font-size:16px;width:100%}
+textarea{min-height:60px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;cursor:pointer;min-height:44px;font-weight:600}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.s{min-height:34px;padding:4px 10px;font-size:14px}
+.list{width:100%;border-collapse:collapse}
+.list th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:8px}
+.list td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.list tr.click{cursor:pointer}.list tr.click:hover{background:var(--pri2)}
+.mut{color:var(--mut);font-size:14px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--pri2);color:var(--pri);font-weight:600}
+.pill.draft{background:var(--warn);color:var(--warnink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+.eye{width:100%;border-collapse:collapse}
+.eye th,.eye td{border:1px solid var(--line);padding:5px;text-align:left}
+.eye th{font-size:13px;color:var(--mut);font-weight:600;background:var(--pri2)}
+.eye td:first-child{font-size:14px;white-space:nowrap}
+.eye input{padding:6px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;background:var(--card);min-height:38px}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.rx{font:15px/1.45 ui-monospace,Menlo,monospace;background:var(--pri2);border-radius:8px;padding:12px;white-space:pre-wrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.flag{background:var(--warn);color:var(--warnink);font-size:13px;border-radius:6px;padding:2px 6px;margin-top:3px;display:inline-block}
+.visit{border-left:3px solid var(--pri);padding:4px 0 4px 12px;margin:10px 0}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#14201f;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9}
+.photo{background:#f6f3ea;color:#222;border-radius:8px;padding:16px;font:13px/1.7 Georgia,serif;border:1px solid #ccc;}
+.photo i{font-family:"Segoe Script","Comic Sans MS",cursive;color:#1d3f8f;font-style:normal;font-size:15px}
+.scroll{overflow-x:auto}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.phc{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.phc:hover,.phc:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 2px var(--pri2)}
+.thumb{height:120px;border-radius:6px;background:#f6f3ea;border:1px solid #ccc;overflow:hidden;font:9px/1.6 Georgia,serif;color:#555;padding:6px;margin-bottom:6px}
+.thumb i{font-family:"Segoe Script","Comic Sans MS",cursive;color:#1d3f8f;font-style:normal}
+.photo.tap{cursor:zoom-in}
+.photo.big{position:fixed;inset:5% 4%;z-index:8;overflow:auto;font-size:18px;cursor:zoom-out;box-shadow:0 10px 40px #0006}
+.upl{display:inline-flex;align-items:center;gap:8px}
+.upl input{display:none}
+.filled{box-shadow:0 0 0 2px #e0b040 !important;background:#fffbea !important}
+@media(max-width:600px){h1{font-size:24px}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header><span class="brand" id="brand"></span><span class="mut hide-sm" style="color:#d6ecea" id="clinicName"></span><span class="who" id="who"></span></header>
+<div class="demo" id="demoBar">Preview with made-up demo patients. No real records.</div>
+<div class="shell"><nav id="nav"></nav>
+<main id="view"><p>Loading…</p></main></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+/* ========== Field schema (shared with the Sheet columns) ========== */
+const SX=[['sx_itching','Itching'],['sx_photophobia','Photophobia'],['sx_pain','Pain'],['sx_headache','Headache'],['sx_tearing','Tearing'],['sx_flashes','Flashes of light']];
+const HX=[['lee','LEE (last eye exam)'],['lme','LME (last medical exam)'],['pohx','POHx (past ocular history)'],['pmhx','PMHx (past medical history)'],['fohx','FOHx (family ocular history)'],['fmhx','FMHx (family medical history)'],['allergies','Allergies'],['medications','Medications']];
+const VA=[['va_unaided','Unaided visual acuity'],['va_aided','Aided visual acuity'],['va_near','Near visual acuity'],['va_aidednear','Aided near visual acuity'],['va_ph','Pinhole (PH) visual acuity']];
+const EX=[['ex_lids','Lids'],['ex_conj','Conjunctiva'],['ex_cornea','Cornea'],['ex_ac','A/C'],['ex_pupil','Pupil'],['ex_iris','Iris'],['ex_lens','Lens'],['ex_vitreous','Vitreous'],['ex_fundus','Fundus'],['ex_cdr','CD ratio'],['iop','IOP (mmHg)']];
+const NORMAL={ex_lids:'Normal',ex_conj:'Clear',ex_cornea:'Clear',ex_ac:'Deep & quiet',ex_pupil:'PERRL',ex_iris:'Normal',ex_lens:'Clear',ex_vitreous:'Clear',ex_fundus:'Normal'};
+const RXF=[['sph','Sph'],['cyl','Cyl'],['axis','Axis'],['prism','Prism'],['base','Base'],['add','Add']];
+const LENS=['Distance','Near','Bifocal','Multifocal'];
+
+/* ========== Backend: Apps Script when deployed, demo data in preview ========== */
+const api=async(fn,...a)=>{try{return await Live[fn](...a)}catch(e){toast(e.message||'Something went wrong');throw e}};
+
+
+/* ========== Helpers ========== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d?`${+d} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]} ${y}`:s};
+const age=dob=>{if(!dob)return'';const b=new Date(dob+'T00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const full=p=>p?`${p.surname||''}, ${p.first||''}${p.other?' '+p.other:''}`:'';
+const digits=s=>String(s||'').replace(/\D/g,'').replace(/^0/,'234');
+const sign=v=>{if(v===''||v==null)return'';const s=String(v).trim().toUpperCase();if(['PL','PLANO','0','0.00'].includes(s))return'Plano';const n=parseFloat(s);return isNaN(n)?s:(n>0?'+':'')+n.toFixed(2)};
+const eyeLine=(r,e)=>{const sph=sign(r[e+'_sph']),cyl=sign(r[e+'_cyl']);let t=sph||'—';if(cyl&&cyl!=='Plano')t+=` / ${cyl} x ${String(r[e+'_axis']||'').padStart(3,'0')}`;else if(sph)t+=' DS';if(r[e+'_prism'])t+=`, prism ${r[e+'_prism']}Δ ${r[e+'_base']||''}`;if(r[e+'_add'])t+=`, Add ${sign(r[e+'_add'])}`;return t};
+const validTo=r=>{if(!r.date||!r.valid_months)return'';const d=new Date(r.date+'T00:00');d.setMonth(d.getMonth()+ +r.valid_months);return fmtD(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
+const rxText=(r,p)=>[S.clinic,'Spectacle prescription','',`Patient: ${p.first} ${p.surname}`,`Date: ${fmtD(r.date)}`,'',`OD (right eye): ${eyeLine(r,'od')}`,`OS (left eye):  ${eyeLine(r,'os')}`,r.pd?`PD: ${r.pd} mm`:'',r.lens?`Lens: ${r.lens}`:'',r.valid_months?`Valid until: ${validTo(r)}`:'',r.notes?`Note: ${r.notes}`:''].filter((x,i)=>x!==''||i===2||i===5).join('\n');
+const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked here. Select the text instead.'))}catch(e){toast('Copy blocked here. Select the text instead.')}};
+
+let S={tab:'patients',clinic:'',q:''};
+/* BRAND: the one place to swap in the clinic's own name, colour and logo later */
+const BRAND={name:'Eye Clinic',tagline:'Patient records',color:'#0b6e6e',
+ logo:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M6 20c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S10 27 6 20z" fill="none" stroke="#0b6e6e" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#0b6e6e"/></svg>'};
+const TABS=[['patients','Patients','Patients','👥'],['new','New patient','Add','➕'],['queue','To check','Check','✔'],['link','Send form link','Link','🔗'],['photos','Form photos','Photos','📷'],['help','How it works','Help','?']];
+async function nav(){const q=await api('queue');$('#nav').innerHTML=TABS.map(([k,l,sm,ic])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}"><span class="ic">${ic}</span><span class="lg">${l}</span><span class="sm">${sm}</span>${k==='queue'&&q.length?`<span class="badge">${q.length}</span>`:''}</button>`).join('')}
+function brand(){document.documentElement.style.setProperty('--pri',BRAND.color);$('#brand').innerHTML=BRAND.logo+`<span><b>${esc(BRAND.name)}</b><small>${esc(BRAND.tagline)}</small></span>`}
+async function go(tab,arg){S.tab=tab;await nav();window.scrollTo(0,0);await (R[tab]||R.patients)(arg)}
+
+/* ========== Screens ========== */
+const R={};
+const LS=(()=>{try{localStorage.setItem('t','1');return localStorage}catch(e){return {}}})();
+S.view=LS.pv||'list';S.gb=LS.pg||'month';
+const GB={month:['Last visit month',p=>p.last?new Date(p.last).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'No visit yet'],status:['Status',p=>p.status==='Draft'?'To check':'Checked'],dx:['Condition',p=>(p.dx||'Not recorded').split(/[.,;(]/)[0].trim()],lens:['Lens type',p=>p.lens||'No prescription'],age:['Age group',p=>{const a=+age(p.dob);return isNaN(a)?'Age unknown':a<18?'Under 18':a<40?'18 to 39':a<60?'40 to 59':'60 and over'}]};
+const ini=p=>esc((p.first[0]||'')+(p.surname[0]||''));
+const pcard=p=>`<div class="pc" data-pid="${esc(p.id)}"><div class="row"><span class="av">${ini(p)}</span><div class="grow"><b>${esc(full(p))}</b><div class="mut">${esc(p.id)} · ${esc(age(p.dob))} yrs</div></div></div><div class="mut" style="margin-top:8px">${esc(p.dx||'No condition recorded')}${p.lens?' · '+esc(p.lens):''}</div><div class="row" style="margin-top:6px;justify-content:space-between"><span class="mut">Last visit ${esc(fmtD(p.last)||'none')}</span>${p.status==='Draft'?'<span class="pill draft">to check</span>':'<span class="pill">'+p.nv+' visit'+(p.nv===1?'':'s')+'</span>'}</div></div>`;
+const ptable=rows=>`<div class="scroll"><table class="list"><tr><th>Patient</th><th class="hide-sm">ID</th><th>Phone</th><th class="hide-sm">Condition</th><th>Last visit</th></tr>${rows.map(p=>`<tr class="click" data-pid="${esc(p.id)}"><td><b>${esc(full(p))}</b> ${p.status==='Draft'?'<span class="pill draft">to check</span>':''}</td><td class="hide-sm mut">${esc(p.id)}</td><td>${esc(p.phone)}</td><td class="hide-sm">${esc(p.dx)}</td><td>${esc(fmtD(p.last))}</td></tr>`).join('')}</table></div>`;
+R.patients=async()=>{
+  $('#view').innerHTML=`<h1>Patients</h1><div class="card"><div class="row"><input id="q" class="grow" placeholder="Search by name, phone or patient ID" value="${esc(S.q)}" autocomplete="off"><button class="btn p" data-go="new">New patient</button></div>
+  <div class="row" style="margin-top:10px"><div class="seg" id="seg">${[['list','☰ List'],['cards','▦ Cards'],['groups','▤ Groups']].map(([k,l])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')}</div>
+  <span class="row" id="gbw" style="display:${S.view==='groups'?'flex':'none'}"><span class="mut">Group by</span><select id="gb" style="width:auto">${Object.entries(GB).map(([k,[l]])=>`<option value="${k}" ${S.gb===k?'selected':''}>${l}</option>`).join('')}</select></span><span class="mut grow" id="cnt" style="text-align:right"></span></div>
+  <div id="plist" style="margin-top:12px"></div></div>`;
+  const draw=async()=>{const rows=await api('search',S.q);$('#cnt').textContent=rows.length+' patient'+(rows.length===1?'':'s');
+    if(!rows.length){$('#plist').innerHTML='<p class="mut">No patient matches. Check the spelling, or add a new patient.</p>';return}
+    if(S.view==='list')$('#plist').innerHTML=ptable(rows);
+    else if(S.view==='cards')$('#plist').innerHTML=`<div class="pcards">${rows.map(pcard).join('')}</div>`;
+    else{const f=GB[S.gb][1],g={};rows.forEach(p=>{const k=f(p);(g[k]=g[k]||[]).push(p)});
+      const keys=Object.keys(g);if(S.gb==='month')keys.sort((x,y)=>(g[y][0].last||'').localeCompare(g[x][0].last||''));else keys.sort();
+      $('#plist').innerHTML=keys.map(k=>`<div class="gh">${esc(k)} <span class="n">${g[k].length}</span></div><div class="pcards">${g[k].map(pcard).join('')}</div>`).join('')}};
+  $('#seg').onclick=e=>{const v=e.target.closest('[data-v]');if(!v)return;S.view=LS.pv=v.dataset.v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===v));$('#gbw').style.display=S.view==='groups'?'flex':'none';draw()};
+  $('#gb').onchange=e=>{S.gb=LS.pg=e.target.value;draw()};
+  $('#q').oninput=e=>{S.q=e.target.value;clearTimeout(S.qh);S.qh=setTimeout(draw,200)};await draw()};
+
+R.record=async pid=>{
+  const d=await api('patient',pid),p=d.p;S.cur=d;
+  const rx=d.rx[0];
+  $('#view').innerHTML=`<p><button class="btn s" data-go="patients">← All patients</button></p>
+  <div class="card"><div class="row"><div class="grow"><h1 style="margin-bottom:4px">${esc(p.first)} ${esc(p.surname)}</h1>
+  <div class="mut">${esc(p.id)} · ${esc(p.sex==='F'?'Female':p.sex==='M'?'Male':p.sex)} · ${p.dob?esc(age(p.dob))+' yrs (born '+esc(fmtD(p.dob))+')':'DOB not recorded'} · ${esc(p.address)}</div></div>
+  <div class="row"><a class="btn" href="tel:${esc(p.phone.replace(/\s/g,''))}">Call ${esc(p.phone)}</a><a class="btn" href="https://wa.me/${digits(p.phone)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn" data-edit="${esc(p.id)}">Edit details</button><button class="btn p" data-visit="${esc(p.id)}">New visit</button></div></div>
+  ${p.status==='Draft'?'<p class="flag">This record came in from a '+esc(p.source.toLowerCase())+' and has not been checked yet.</p>':''}</div>
+  <div class="split"><div>
+   <div class="card"><h2>Latest prescription</h2>${rx?`<div class="rx" id="rxt">${esc(rxText(rx,p))}</div><div class="row" style="margin-top:10px"><button class="btn p" data-copyrx="${esc(rx.id)}">Copy for WhatsApp</button><a class="btn" href="https://wa.me/${digits(p.phone)}?text=${encodeURIComponent(rxText(rx,p))}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" data-print="1">Print</button></div>`:'<p class="mut">No prescription yet.</p>'}</div>
+   <div class="card"><h2>Background</h2>${bg(d.visits)}</div>
+  </div><div><div class="card"><h2>Visits (${d.visits.length})</h2>${d.visits.map(v=>visitCard(v,d.rx.find(r=>r.vid===v.id))).join('')||'<p class="mut">No visits yet.</p>'}</div>
+   ${d.rx.length>1?`<div class="card"><h2>Prescription history</h2><div class="scroll"><table class="list"><tr><th>Date</th><th>OD</th><th>OS</th><th>Lens</th></tr>${d.rx.map(r=>`<tr><td>${esc(fmtD(r.date))}</td><td>${esc(eyeLine(r,'od'))}</td><td>${esc(eyeLine(r,'os'))}</td><td>${esc(r.lens||'')}</td></tr>`).join('')}</table></div></div>`:''}
+  </div></div>`};
+const bg=vs=>{const pick=k=>(vs.find(v=>v[k])||{})[k];const rows=HX.filter(([k])=>pick(k));return rows.length?`<div class="grid">${rows.map(([k,l])=>`<div><label>${esc(l)}</label>${esc(pick(k))}</div>`).join('')}</div><p class="mut">From the latest visit that recorded each item.</p>`:'<p class="mut">Nothing recorded yet.</p>'};
+const visitCard=(v,rx)=>{const sx=SX.filter(([k])=>v[k]==='Yes').map(([,l])=>l);const va=VA.filter(([k])=>v[k+'_od']||v[k+'_os']);const ex=EX.filter(([k])=>v[k+'_od']||v[k+'_os']);
+  return `<details class="visit" ${v===S.cur.visits[0]?'open':''}><summary><b>${esc(fmtD(v.date))}</b> ${v.status==='Draft'?'<span class="pill draft">to check</span>':''} <span class="mut">${esc(v.assessment||v.cc||'')}</span></summary>
+  <p><b>C/C:</b> ${esc(v.cc||'—')}${sx.length?`<br><b>Symptoms:</b> ${esc(sx.join(', '))}`:''}</p>
+  ${va.length?`<div class="scroll"><table class="eye"><tr><th></th><th>OD</th><th>OS</th></tr>${va.map(([k,l])=>`<tr><td>${esc(l)}</td><td>${esc(v[k+'_od']||'')}</td><td>${esc(v[k+'_os']||'')}</td></tr>`).join('')}</table></div>`:''}
+  ${ex.length?`<div class="scroll" style="margin-top:8px"><table class="eye"><tr><th>Examination</th><th>OD</th><th>OS</th></tr>${ex.map(([k,l])=>`<tr><td>${esc(l)}</td><td>${esc(v[k+'_od']||'')}</td><td>${esc(v[k+'_os']||'')}</td></tr>`).join('')}</table></div>`:''}
+  ${v.assessment?`<p><b>Assessment:</b> ${esc(v.assessment)}</p>`:''}${v.plan?`<p><b>Plan:</b> ${esc(v.plan)}</p>`:''}
+  ${rx?`<p><b>Rx:</b> OD ${esc(eyeLine(rx,'od'))} · OS ${esc(eyeLine(rx,'os'))}</p>`:''}
+  ${v.raw_notes?`<details><summary class="mut">Original rough notes</summary><p class="rx">${esc(v.raw_notes)}</p></details>`:''}<p class="mut">${esc(v.seen_by||'')} · from ${esc((v.source||'').toLowerCase())}${v.photo?` · photo ${esc(v.photo)}`:''}</p></details>`};
+
+const inp=(k,l,v,t='text')=>`<div><label for="f_${k}">${esc(l)}</label><input id="f_${k}" name="${k}" type="${t}" value="${esc(v||'')}"></div>`;
+const patientFields=p=>`<div class="grid">${inp('surname','Surname',p.surname)}${inp('first','First name',p.first)}${inp('other','Other names',p.other)}
+ <div><label for="f_sex">Sex</label><select id="f_sex" name="sex"><option value=""></option>${['F','M'].map(s=>`<option ${p.sex===s?'selected':''} value="${s}">${s==='F'?'Female':'Male'}</option>`).join('')}</select></div>
+ ${inp('dob','Date of birth',p.dob,'date')}${inp('phone','Phone',p.phone,'tel')}${inp('email','Email (optional)',p.email,'email')}</div>
+ <div style="margin-top:10px">${inp('address','Address',p.address)}</div>
+ <p><label><input type="checkbox" name="consent" value="Yes" style="width:auto" ${p.consent?'checked':''}> Patient agrees that the clinic keeps their eye records on this system.</label></p>`;
+
+R.new=async()=>{$('#view').innerHTML=`<h1>New patient</h1><form class="card" id="pf">${patientFields({})}<div class="row"><button class="btn p">Save and start visit</button><button class="btn" type="button" data-go="link">Send them the form instead</button></div></form>`;
+  $('#pf').onsubmit=async e=>{e.preventDefault();const p=formObj(e.target);if(!p.surname||!p.first)return toast('Add the surname and first name');const id=await api('savePatient',p);toast('Patient saved');go('visit',id)}};
+R.edit=async pid=>{const p=(await api('patient',pid)).p;$('#view').innerHTML=`<p><button class="btn s" data-pid="${esc(pid)}">← Back to record</button></p><h1>Edit ${esc(p.first)} ${esc(p.surname)}</h1><form class="card" id="pf">${patientFields(p)}<button class="btn p">Save changes</button></form>`;
+  $('#pf').onsubmit=async e=>{e.preventDefault();await api('savePatient',{...p,...formObj(e.target)});toast('Saved');go('record',pid)}};
+const formObj=f=>{const o={};new FormData(f).forEach((v,k)=>o[k]=v);f.querySelectorAll('.chip').forEach(c=>o[c.dataset.k]=c.classList.contains('on')?'Yes':'');return o};
+
+R.visit=async(pid,draft)=>{const d=await api('patient',pid),p=d.p,v=draft||{date:today()};const last=d.visits.find(x=>x.status!=='Draft')||{};
+  const eyeRows=(rows,quick)=>rows.map(([k,l])=>`<tr><td>${esc(l)}</td><td><input name="${k}_od" value="${esc(v[k+'_od']||'')}" aria-label="${esc(l)} OD"></td><td><input name="${k}_os" value="${esc(v[k+'_os']||'')}" aria-label="${esc(l)} OS"></td>${quick?`<td>${NORMAL[k]?`<button type="button" class="btn s" data-norm="${k}">${esc(NORMAL[k])}</button>`:''}</td>`:''}</tr>`).join('');
+  const rxRow=e=>`<tr><td><b>${e.toUpperCase()}</b></td>${RXF.map(([k])=>`<td><input name="${e}_${k}" inputmode="decimal" aria-label="${e} ${k}" ${k==='base'?'placeholder="BU/BD/BI/BO"':''}></td>`).join('')}</tr>`;
+  $('#view').innerHTML=`<p><button class="btn s" data-pid="${esc(pid)}">← Back to record</button></p><h1>Eye examination: ${esc(p.first)} ${esc(p.surname)}</h1>
+  <form id="vf"><div class="card"><h2>Rough notes</h2><p class="mut">Type or paste notes the way you jot them. Press Sort into fields, check what turns yellow, then save. The notes stay with the visit.</p><textarea name="raw_notes" id="rn" placeholder="e.g. c/o blurry near vision 3 months. DM on metformin. VA OD 6/9 OS 6/12. OD -1.25/-0.50x180 OS -1.00 add +1.50 PD 62. IOP 14/15. Dx presbyopia. Plan bifocals">${esc(v.raw_notes||'')}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="sortn">Sort into fields</button><span class="mut" id="sorted"></span></div></div>
+  <div class="card"><div class="grid">${inp('date','Date',v.date,'date')}<div><label for="f_seen">Seen by</label><input id="f_seen" name="seen_by" value="${esc(v.seen_by||'')}"></div></div>
+  <h3>C/C (chief complaint)</h3><textarea name="cc">${esc(v.cc||'')}</textarea>
+  <div class="chips" style="margin-top:8px">${SX.map(([k,l])=>`<button type="button" class="chip ${v[k]==='Yes'?'on':''}" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+  <h3>History</h3>${last.id?`<p class="mut">Filled from the last visit (${esc(fmtD(last.date))}). Change anything that is new.</p>`:''}<div class="grid">${HX.map(([k,l])=>inp(k,l,v[k]??last[k])).join('')}</div></div>
+  <div class="card"><h2>Visual acuity</h2><div class="scroll"><table class="eye"><tr><th></th><th>OD</th><th>OS</th></tr>${eyeRows(VA)}</table></div><p class="mut">Use the clinic's usual notation, for example 6/6, 6/60, CF, HM, PL, N5.</p></div>
+  <div class="card"><div class="row"><h2 class="grow" style="margin:0">Examination</h2><button type="button" class="btn s" data-allnorm="1">Mark all normal</button></div><div class="scroll" style="margin-top:8px"><table class="eye"><tr><th></th><th>OD</th><th>OS</th><th>Quick fill</th></tr>${eyeRows(EX,1)}</table></div></div>
+  <div class="card"><h2>Spectacle prescription (optional)</h2><div class="scroll"><table class="eye"><tr><th></th>${RXF.map(([,l])=>`<th>${l}</th>`).join('')}</tr>${rxRow('od')}${rxRow('os')}</table></div>
+  <div class="grid" style="margin-top:10px">${inp('pd','PD (mm)','')}<div><label for="f_lens">Lens</label><select id="f_lens" name="lens"><option></option>${LENS.map(l=>`<option>${l}</option>`).join('')}</select></div><div><label for="f_vm">Valid for</label><select id="f_vm" name="valid_months"><option value="12">1 year</option><option value="6">6 months</option><option value="24">2 years</option></select></div>${inp('rx_notes','Special instructions','')}</div>
+  <p class="mut">Sph and Cyl in 0.25 steps. Axis 1 to 180. Leave Cyl blank for spherical lenses.</p><p id="rxcheck" class="flag" style="display:none"></p></div>
+  <div class="card"><h2>Assessment and plan</h2><div class="grid">${inp('assessment','Assessment / diagnosis',v.assessment)}${inp('plan','Plan',v.plan)}${inp('followup','Next visit',v.followup,'date')}</div></div>
+  <div class="row" style="margin-bottom:40px"><button class="btn p">Save visit</button><button type="button" class="btn" data-pid="${esc(pid)}">Cancel</button></div></form>`;
+  const f=$('#vf');
+  f.onclick=e=>{const c=e.target.closest('.chip');if(c)c.classList.toggle('on');const n=e.target.dataset.norm;if(n){f[n+'_od'].value=NORMAL[n];f[n+'_os'].value=NORMAL[n]}if(e.target.dataset.allnorm)Object.keys(NORMAL).forEach(k=>{if(!f[k+'_od'].value)f[k+'_od'].value=NORMAL[k];if(!f[k+'_os'].value)f[k+'_os'].value=NORMAL[k]})};
+  $('#sortn').onclick=()=>{const m=parseNotes($('#rn').value);let n=0;f.querySelectorAll('.filled').forEach(x=>x.classList.remove('filled'));
+    Object.entries(m).forEach(([k,val])=>{const el=f.elements[k];if(!el||!val)return;el.value=val;el.classList.add('filled');n++});
+    $('#sorted').textContent=n?`Filled ${n} field${n>1?'s':''}. Check the yellow ones before you save.`:'Nothing I could place. Fill the fields by hand.';f.oninput()};
+  f.oninput=()=>{const m=rxProblems(formObj(f));const el=$('#rxcheck');el.style.display=m.length?'inline-block':'none';el.textContent=m.join(' ')};
+  f.onsubmit=async e=>{e.preventDefault();const o=formObj(f);const m=rxProblems(o);if(m.length)return toast(m[0]);
+    const rx={};let has=false;['od','os'].forEach(e=>RXF.forEach(([k])=>{rx[e+'_'+k]=o[e+'_'+k];delete o[e+'_'+k];if(rx[e+'_'+k])has=true}));['pd','lens','valid_months'].forEach(k=>{rx[k]=o[k];delete o[k]});rx.notes=o.rx_notes;delete o.rx_notes;
+    o.pid=pid;o.source=o.source||'Staff entry';if(draft)o.id=draft.id;await api('saveVisit',o,has?rx:null);toast('Visit saved');go('record',pid)}};
+// Demo parser for rough notes. The live app would use an AI reader behind the same button; either way the result is a draft to check.
+const parseNotes=t=>{const o={},g=(re,i=1)=>{const m=t.match(re);return m?m[i].trim():''};const N='([+-]\\d+(?:\\.\\d+)?|pl(?:ano)?)';
+  o.cc=g(/\b(?:c\/o|c\/c|cc|complains? of)\b[:\s]*([^.\n]+)/i);
+  const va=t.match(/\bVA\b[^.\n]*?\b(?:OD|RE)\s*(\d\/\d+)[^.\n]*?\b(?:OS|LE)\s*(\d\/\d+)/i);if(va){o.va_unaided_od=va[1];o.va_unaided_os=va[2]}
+  [['od','OD|RE'],['os','OS|LE']].forEach(([e,lab])=>{const m=t.match(new RegExp('\\b(?:'+lab+')\\b[:\\s]*'+N+'(?:\\s*[\\/ ]\\s*([+-]\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d{1,3}))?','i'));if(m){o[e+'_sph']=m[1];if(m[2]){o[e+'_cyl']=m[2];o[e+'_axis']=m[3]}}});
+  const add=g(/\badd\s*(\+?\d+(?:\.\d+)?)/i);if(add){o.od_add=o.os_add=add.startsWith('+')?add:'+'+add}
+  o.pd=g(/\bPD\s*(\d{2})/i);const iop=t.match(/\bIOP\b[^\d]*(\d{1,2})\s*\/\s*(\d{1,2})/i);if(iop){o.iop_od=iop[1];o.iop_os=iop[2]}
+  const pm=[...new Set((t.match(/\b(diabet\w*|DM|hypertens\w*|HTN|asthma|glaucoma)\b/gi)||[]).map(x=>x.toUpperCase()==='DM'?'Diabetes':x.toUpperCase()==='HTN'?'Hypertension':x))];if(pm.length)o.pmhx=pm.join(', ');
+  o.medications=g(/\bon\s+([a-z]+(?:in|ol|ide|pril|sartan))\b/i);o.allergies=g(/\ballerg\w*[:\s]*(?:to\s*)?([^.\n]+)/i);
+  o.assessment=g(/\b(?:dx|diagnosis|assessment|imp)\b[:\s]*([^.\n]+)/i);o.plan=g(/\bplan\b[:\s]*([^.\n]+)/i);return o};
+const rxProblems=o=>{const m=[];['od','os'].forEach(e=>{const E=e.toUpperCase();['sph','cyl','add'].forEach(k=>{const v=o[e+'_'+k];if(v&&!/^pl(ano)?$/i.test(v)){const n=parseFloat(v);if(isNaN(n))m.push(`${E} ${k} is not a number.`);else if(Math.abs(n*4-Math.round(n*4))>1e-6)m.push(`${E} ${k} should be in 0.25 steps.`)}});const c=o[e+'_cyl'],a=o[e+'_axis'];if(c&&parseFloat(c)&&!a)m.push(`${E} has a cylinder but no axis.`);if(a&&(+a<1||+a>180||isNaN(+a)))m.push(`${E} axis should be 1 to 180.`)});return m};
+
+const qCard=({v,p})=>`<div class="card"><div class="split"><div>${v.photo?`<div class="photo tap" data-zoom="1" title="Tap to enlarge"><b>EYE CLINIC</b><br>Eye Examination sheet<br>Name: <i>${esc(p.first)} ${esc(p.surname)}</i> &nbsp; Date: <i>5/3/24</i><br>Address: <i>—</i><br>C/C: <i>${esc(v.cc)}</i><br>LEE: <i>5 yrs</i> &nbsp; PMHx: <i>HTN</i><br>Unaided VA &nbsp; OD <i>6/18</i> &nbsp; OS <i>6/6?</i><br>Lens &nbsp; OD <i>Cataract</i> &nbsp; OS <i>Dense cat.</i></div><p class="mut">Photo ${esc(v.photo)} (demo drawing)</p>`:`<p><span class="pill">Patient form</span> sent in ${esc(fmtD(v.date))}</p>`}</div>
+   <div><h2>${esc(full(p))}</h2><div class="grid">${[['Phone',p.phone],['Date of birth',p.dob,'dob'],['Address',p.address,'address'],['Visit date',fmtD(v.date)],['C/C',v.cc],['Unaided VA OD',v.va_unaided_od],['Unaided VA OS',v.va_unaided_os,'va_unaided_os'],['Allergies',v.allergies],['PMHx',v.pmhx]].filter(x=>x[1]).map(([l,val,k])=>`<div><label>${esc(l)}</label>${esc(val)}${v.flags&&v.flags[k]?`<br><span class="flag">${esc(v.flags[k])}</span>`:''}</div>`).join('')}</div>
+   <p class="mut">${v.source==='Paper photo'?'Possible match: none found by name and phone. This will be a new patient.':'New patient from the intake link.'}</p>
+   <div class="row"><button class="btn p" data-confirm="${esc(p.id)}|${esc(v.id)}">Looks right, confirm</button><button class="btn" data-fix="${esc(p.id)}|${esc(v.id)}">Correct and confirm</button></div></div></div></div>`;
+R.queue=async()=>{const q=await api('queue');$('#view').innerHTML=`<h1>To check</h1><p class="mut">Records that came in from patient forms or from photos of paper forms. Nothing here counts as a confirmed record until a staff member checks it.</p>`+(q.length?q.map(qCard).join(''):'<div class="card">Nothing to check. Well done.</div>')};
+const sheetDraw=(x,full)=>x&&x.pid?`<b>EYE CLINIC</b><br>Eye Examination sheet<br>Name: <i>Emeka Nwosu</i> &nbsp; Date: <i>5/3/24</i><br>Address: <i>—</i><br>C/C: <i>Poor vision both eyes</i>${full?'<br>LEE: <i>5 yrs</i> &nbsp; PMHx: <i>HTN</i><br>Unaided VA &nbsp; OD <i>6/18</i> &nbsp; OS <i>6/6?</i><br>Lens &nbsp; OD <i>Cataract</i> &nbsp; OS <i>Dense cat.</i>':''}`:`<b>EYE CLINIC</b><br>Eye Examination sheet<br>Name: <i>A. Okafor</i> &nbsp; Date: <i>12/1/23</i><br>C/C: <i>Itchy eyes, worse at night</i>${full?'<br>VA &nbsp; OD <i>6/6</i> &nbsp; OS <i>6/9</i><br>Conj &nbsp; <i>Papillae OU</i><br>Plan: <i>Antihistamine drops</i>':''}`;
+R.review=async name=>{const ph=(await api('photos')).find(x=>x.name===name)||{name};const q=(await api('queue')).find(x=>x.v.photo===name);
+  const back=`<p><button class="btn s" data-go="photos">← Form photos</button></p>`;
+  if(q){$('#view').innerHTML=back+`<h1>Check ${esc(name)}</h1>`+qCard(q);return}
+  $('#view').innerHTML=back+`<h1>${esc(name)}</h1><div class="card"><div class="split"><div><div class="photo">${sheetDraw(ph,1)}</div><p class="mut">Added ${esc(ph.added||'')} (demo drawing)</p></div>
+  <div><p><span class="pill draft">Waiting to be read</span></p><p>This photo hasn't been read yet. In the live app it is read in a minute or two, and its draft shows here for you to check against the photo.</p><p class="mut">Nothing is filed until a staff member confirms it.</p>
+  <div class="row"><button class="btn p" data-go="new">Type it in by hand</button><button class="btn" data-retake="1">Photo is unreadable</button></div></div></div></div>`};
+
+R.link=async()=>{const L=await api('links');$('#view').innerHTML=`<h1>Send a form link</h1><div class="card"><p>Make a one-time link a patient can open on their phone to fill their details and history before the visit. Their answers land in <b>To check</b>.</p>
+  <div class="row"><input id="ln" class="grow" placeholder="Patient name (optional, for your list)"><button class="btn p" id="mk">Make link</button></div><div id="out"></div></div>
+  <div class="card"><h2>Recent links</h2><table class="list"><tr><th>For</th><th>Made</th><th>Status</th></tr>${L.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.created)}</td><td><span class="pill ${l.status==='Waiting'?'draft':''}">${esc(l.status)}</span></td></tr>`).join('')}</table></div>
+  <div class="card"><h2>What the patient sees</h2><p class="mut">Name, sex, date of birth, phone, address, what brings them in, the six symptom boxes, their eye and medical history, allergies, medicines, and a consent box. No clinical fields.</p><button class="btn" data-go="patientform">Open the patient's view</button></div>`;
+  $('#mk').onclick=async()=>{const r=await api('newLink',$('#ln').value);const msg=`Hello, please fill this short form before your eye appointment: ${r.url}`;$('#out').innerHTML=`<p class="rx">${esc(msg)}</p><div class="row"><button class="btn p" id="cp">Copy message</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a></div><p class="mut">The link works once and runs out after 7 days.</p>`;$('#cp').onclick=()=>copy(msg)}};
+
+R.patientform=async()=>{$('#view').innerHTML=`<p><button class="btn s" data-go="link">← Back</button> <span class="mut">Preview of what the patient sees</span></p><div class="card" style="max-width:640px;margin:auto"><h1>${esc(S.clinic)}</h1><p>Please fill this before your visit. It takes about 3 minutes.</p><form id="xf">${patientFields({})}
+  <h3>What brings you in today?</h3><textarea name="cc"></textarea><p class="mut">Tick any you have:</p><div class="chips">${SX.map(([k,l])=>`<button type="button" class="chip" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+  <h3>Your history</h3><div class="grid">${inp('lee','When was your last eye test?','')}${inp('pohx','Any eye problems, surgery or glasses before?','')}${inp('pmhx','Any medical conditions (e.g. diabetes, high blood pressure)?','')}${inp('fohx','Eye problems in your family (e.g. glaucoma)?','')}${inp('fmhx','Medical conditions in your family?','')}${inp('allergies','Allergies','')}${inp('medications','Medicines you take','')}</div>
+  <p class="mut">Your details are kept by the clinic for your care only and are not shared without your permission.</p><button class="btn p">Send to the clinic</button></form></div>`;
+  $('#xf').onclick=e=>{const c=e.target.closest('.chip');if(c)c.classList.toggle('on')};$('#xf').onsubmit=e=>{e.preventDefault();toast('In the live app this lands in "To check"')}};
+
+R.photos=async()=>{const ph=await api('photos');const lab=x=>x.status.startsWith('Waiting')?['Waiting to be read','draft']:['Ready to check',''];
+  $('#view').innerHTML=`<h1>Form photos</h1><div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Add photos of paper forms</h2><p class="mut" style="margin:4px 0 0">Whole sheet, flat, good light. Or drop them in the Drive folder <b>01 photos</b>.</p></div><label class="btn p upl">📷 Take or add photos<input type="file" accept="image/*" capture="environment" id="ph" multiple></label></div></div>
+  <div class="card"><h2>Photos received (${ph.length})</h2><p class="mut">Tap a photo to open it.</p><div class="phs">${ph.map(x=>{const[l,c]=lab(x);return `<button class="phc" data-photo="${esc(x.name)}"><div class="thumb">${sheetDraw(x)}</div><b>${esc(x.name)}</b><br><span class="mut">${esc(x.added)}</span><br><span class="pill ${c}">${l}</span></button>`}).join('')}</div></div>`;
+  $('#ph').onchange=e=>toast(e.target.files.length+' photo(s) would upload to Drive in the live app')};
+
+R.help=async()=>{$('#view').innerHTML=`<h1>How it works</h1><div class="card"><ol><li><b>Find a patient</b> on Patients by name, phone or ID. Open them to see every visit and prescription.</li><li><b>Revisit:</b> press New visit. History fills in from the last visit, so you only change what is new.</li><li><b>Prescription:</b> after saving, press Copy for WhatsApp or Send on WhatsApp.</li><li><b>New patients</b> can fill a form link on their phone before they arrive.</li><li><b>Old paper records:</b> photograph them or drop them into the Drive folder. Each becomes a draft in To check.</li><li><b>Everything lives in one Google Sheet</b> in the clinic's own Drive, with a tab each for patients, visits, prescriptions, photos, form links, staff and an activity log.</li></ol><p class="mut">Only staff on the Staff list can open this app. Every change is logged with who made it.</p></div>`};
+
+/* ========== Events ========== */
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-go],[data-pid],[data-edit],[data-visit],[data-copyrx],[data-print],[data-confirm],[data-fix],[data-photo],[data-zoom],[data-retake]');if(!t)return;const d=t.dataset;
+  if(d.photo)return go('review',d.photo);if(d.zoom)return t.classList.toggle('big');if(d.retake)return toast('In the live app this marks it for a new photo');if(d.tab)return go(d.tab);if(d.go)return go(d.go);if(d.pid)return go('record',d.pid);if(d.edit)return go('edit',d.edit);if(d.visit)return go('visit',d.visit);
+  if(d.copyrx)return copy($('#rxt').textContent);if(d.print){try{window.print()}catch(x){}return toast('Use the browser menu to print')}
+  if(d.confirm){const[p,v]=d.confirm.split('|');await api('confirm',p,v);toast('Confirmed and filed');return go('queue')}
+  if(d.fix){const[p,v]=d.fix.split('|');const x=(await api('patient',p)).visits.find(y=>y.id===v);return go('visit',p).then(()=>R.visit(p,x))}});
+
+/* ========== tarcKeeper live backend (Supabase). Publishable key only; every row is guarded by Row Level Security. ========== */
+const TK={url:'https://aodhxpfixhxlmhqjzmvy.supabase.co',key:'sb_publishable_0KiHU6j9vVA2qwotOzqs0g_71iboIcJ'};
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(TK.url,TK.key,{auth:{persistSession:true,detectSessionInUrl:false}}):null;
+const SRC={staff_entry:'Staff entry',patient_form:'Patient form',paper_photo:'Paper photo',import:'Import'};
+const SRCK=Object.fromEntries(Object.entries(SRC).map(([k,v])=>[v,k]));
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const CONS={given:'Yes',refused:'Refused',withdrawn:'Withdrawn',not_asked:''};
+const HXK=['lee','lme','pohx','pmhx','fohx','fmhx','allergies','medications'];
+const ACK=VA.flatMap(([k])=>[k+'_od',k+'_os']);
+const EXK=EX.flatMap(([k])=>[k+'_od',k+'_os']);
+const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o[k]!=null&&o[k]!=='')r[k]=String(o[k])});return r};
+const ok=({data,error})=>{if(error)throw new Error(error.message||'Request failed');return data};
+const toP=r=>({id:r.patient_no,_id:r.id,status:cap(r.status),surname:r.surname||'',first:r.first_name||'',other:r.other_names||'',sex:r.sex||'',dob:r.dob||'',phone:r.phone||'',address:r.address||'',email:r.email||'',consent:CONS[r.consent_status]??'',source:SRC[r.source]||r.source});
+const toV=(r,pno)=>{const f={};(r.flags||[]).forEach(x=>{if(x&&typeof x==='object')f[x.field||x.key||'note']=x.note||x.text||'Check';else if(x)f[String(x)]='Check'});
+  return{id:r.visit_no,_id:r.id,pid:pno,status:cap(r.status),date:r.visit_date||'',cc:r.chief_complaint||'',...(r.symptoms||{}),...(r.history||{}),...(r.acuity||{}),...(r.exam||{}),assessment:r.assessment||'',plan:r.plan||'',followup:r.follow_up||'',seen_by:r.seen_by||'',source:SRC[r.source]||r.source,raw_notes:r.raw_notes||'',flags:Object.keys(f).length?f:undefined}};
+const num=x=>x===''||x==null?null:(/^pl/i.test(String(x))?0:Number(x));
+const toR=(r,pno,vno)=>{const o={id:r.rx_no,_id:r.id,pid:pno,vid:vno,date:r.rx_date||'',pd:r.pd??'',lens:r.lens_type||'',valid_months:r.valid_months??'',notes:r.notes||''};
+  ['od','os'].forEach(e=>['sph','cyl','axis','prism','base','add'].forEach(k=>{const v=r[e+'_'+k];o[e+'_'+k]=v==null?'':String(v)}));return o};
+const Live={org:null,user:null,
+  async whoami(){const u=Live.user,o=Live.org;return{email:u.email,name:Live.member?.display_name||u.email,clinic:o.branding?.name||o.name,live:true}},
+  async search(q){q=(q||'').trim();let qb=sb.from('patients').select('*,visits(visit_date,assessment,status),prescriptions(rx_date,lens_type)').eq('org_id',Live.org.id).neq('status','archived').order('surname');
+    if(q){const s=q.replace(/[%,()]/g,' ');qb=qb.or(`patient_no.ilike.%${s}%,surname.ilike.%${s}%,first_name.ilike.%${s}%,other_names.ilike.%${s}%,phone.ilike.%${s}%`)}
+    return ok(await qb).map(r=>{const vs=(r.visits||[]).sort((a,b)=>(b.visit_date||'').localeCompare(a.visit_date||'')),rx=(r.prescriptions||[]).sort((a,b)=>(b.rx_date||'').localeCompare(a.rx_date||''))[0];return{...toP(r),last:vs[0]?.visit_date||'',dx:vs[0]?.assessment||'',lens:rx?.lens_type||'',nv:vs.length}})},
+  async _pid(no){const r=ok(await sb.from('patients').select('id').eq('org_id',Live.org.id).eq('patient_no',no).single());return r.id},
+  async patient(no){const p=ok(await sb.from('patients').select('*').eq('org_id',Live.org.id).eq('patient_no',no).single());
+    const vs=ok(await sb.from('visits').select('*').eq('patient_id',p.id).order('visit_date',{ascending:false}));const vm=Object.fromEntries(vs.map(v=>[v.id,v.visit_no]));
+    const rx=ok(await sb.from('prescriptions').select('*').eq('patient_id',p.id).order('rx_date',{ascending:false}));
+    return{p:toP(p),visits:vs.map(v=>toV(v,no)),rx:rx.map(r=>toR(r,no,vm[r.visit_id]))}},
+  async savePatient(p){const row={surname:p.surname,first_name:p.first,other_names:p.other||null,sex:p.sex||null,dob:p.dob||null,phone:p.phone||null,address:p.address||null,email:p.email||null};
+    if(p.consent==='Yes'){row.consent_status='given';row.consent_method='other'}
+    if(p.id){const r=ok(await sb.from('patients').update(row).eq('org_id',Live.org.id).eq('patient_no',p.id).select('patient_no').single());return r.patient_no}
+    const r=ok(await sb.from('patients').insert({...row,org_id:Live.org.id,status:'active',source:'staff_entry'}).select('patient_no').single());return r.patient_no},
+  async saveVisit(v,rx){const pid=await Live._pid(v.pid);
+    const row={patient_id:pid,org_id:Live.org.id,visit_date:v.date||null,chief_complaint:v.cc||null,symptoms:Object.fromEntries(SX.map(([k])=>[k,v[k]]).filter(x=>x[1]==='Yes')),history:pick(v,HXK),acuity:pick(v,ACK),exam:pick(v,EXK),assessment:v.assessment||null,plan:v.plan||null,follow_up:v.followup||null,seen_by:v.seen_by||null,raw_notes:v.raw_notes||null,flags:[]};
+    let vid,vno;
+    if(v.id){const r=ok(await sb.from('visits').update(row).eq('org_id',Live.org.id).eq('visit_no',v.id).select('id,visit_no').single());vid=r.id;vno=r.visit_no}
+    else{const r=ok(await sb.from('visits').insert({...row,source:SRCK[v.source]||'staff_entry',status:'draft'}).select('id,visit_no').single());vid=r.id;vno=r.visit_no}
+    ok(await sb.rpc('confirm_visit',{p_visit:vid}));
+    if(rx){const x={org_id:Live.org.id,patient_id:pid,visit_id:vid,rx_date:v.date||null,pd:num(rx.pd),lens_type:rx.lens||null,valid_months:rx.valid_months?+rx.valid_months:null,notes:rx.notes||null};
+      ['od','os'].forEach(e=>{['sph','cyl','add','prism'].forEach(k=>x[e+'_'+k]=num(rx[e+'_'+k]));x[e+'_axis']=rx[e+'_axis']?parseInt(rx[e+'_axis'],10):null;x[e+'_base']=rx[e+'_base']||null});
+      ok(await sb.from('prescriptions').insert(x))}
+    return vno},
+  async queue(){const vs=ok(await sb.from('visits').select('*,patients(*)').eq('org_id',Live.org.id).eq('status','draft').order('created_at'));return vs.map(v=>({v:toV(v,v.patients.patient_no),p:toP(v.patients)}))},
+  async confirm(pno,vno){const r=ok(await sb.from('visits').select('id').eq('org_id',Live.org.id).eq('visit_no',vno).single());ok(await sb.rpc('confirm_visit',{p_visit:r.id}));return true},
+  async links(){const L=ok(await sb.from('form_links').select('label,created_at,used_at,expires_at').eq('org_id',Live.org.id).order('created_at',{ascending:false}).limit(20));
+    return L.map(l=>({name:l.label||'New patient (no name)',created:new Date(l.created_at).toLocaleString(),status:l.used_at?'Used':(new Date(l.expires_at)<new Date()?'Expired':'Waiting')}))},
+  async newLink(name){const t=ok(await sb.rpc('create_form_link',{p_org:Live.org.id,p_label:name||null,p_patient:null}));const u=new URL(location.href);u.search='?f='+encodeURIComponent(t);u.hash='';return{token:t,url:u.toString()}},
+  async photos(){const F=ok(await sb.from('files').select('name,created_at,status,patient_id').eq('org_id',Live.org.id).eq('kind','form_photo').order('created_at',{ascending:false}));return F.map(f=>({name:f.name,added:new Date(f.created_at).toLocaleString(),status:f.status==='read'?'Read, waiting for check':'Waiting to be read',pid:''}))},
+  async settings(){return{clinic:Live.org.name,aiReading:!!Live.org.settings?.ai_photo_reading}}
+};
+
+/* ========== Sign-in, clinic choice and the public patient form ========== */
+const shell=on=>{['header','nav','#demoBar'].forEach(s=>{const el=document.querySelector(s);if(el)el.style.display=on?'':'none'})};
+function signInScreen(msg){shell(false);$('#view').innerHTML=`<div class="card" style="max-width:420px;margin:40px auto"><h1 style="margin-top:0">tarcKeeper</h1><p class="mut">Clinic staff sign in here. Each clinic sees only its own records.</p>
+  <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p" style="margin-top:8px;display:block">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
+  <div class="row" style="margin-top:12px"><button class="btn p">Sign in</button></div></form><p class="mut" id="sim">${esc(msg||'Your clinic owner sets up your login. Ask them if you do not have one.')}</p></div>`;
+  $('#si').onsubmit=async e=>{e.preventDefault();$('#sim').textContent='Signing in…';const{error}=await sb.auth.signInWithPassword({email:$('#si_e').value.trim(),password:$('#si_p').value});
+    if(error){$('#sim').textContent='That email and password did not match. Try again.';return}startLive()}}
+async function startLive(){const{data:{session}}=await sb.auth.getSession();if(!session)return signInScreen();Live.user=session.user;
+  try{await sb.rpc('claim_invites')}catch(e){}
+  const M=ok(await sb.from('org_members').select('role,display_name,active,orgs(id,name,slug,branding,settings)').eq('user_id',Live.user.id).eq('active',true));
+  if(!M.length){shell(false);$('#view').innerHTML=`<div class="card" style="max-width:460px;margin:40px auto"><h1 style="margin-top:0">No clinic yet</h1><p>You are signed in as ${esc(Live.user.email)}, but no clinic has added you. Ask the clinic owner to add this email.</p><button class="btn" id="so">Sign out</button></div>`;$('#so').onclick=signOut;return}
+  const saved=(()=>{try{return localStorage.tkOrg}catch(e){return''}})();
+  const m=M.find(x=>x.orgs.id===saved)||(M.length===1?M[0]:null);
+  if(!m){shell(false);$('#view').innerHTML=`<div class="card" style="max-width:460px;margin:40px auto"><h1 style="margin-top:0">Choose a clinic</h1>${M.map(x=>`<p><button class="btn" data-org="${esc(x.orgs.id)}">${esc(x.orgs.branding?.name||x.orgs.name)}</button></p>`).join('')}</div>`;
+    $('#view').onclick=e=>{const b=e.target.closest('[data-org]');if(!b)return;try{localStorage.tkOrg=b.dataset.org}catch(x){}$('#view').onclick=null;startLive()};return}
+  Live.org=m.orgs;Live.member=m;const b=m.orgs.branding||{};BRAND.name=b.name||m.orgs.name;BRAND.tagline=b.tagline||'Patient records';if(b.color)BRAND.color=b.color;
+  if(b.logo_url&&/^https:\/\//.test(b.logo_url))BRAND.logo=`<img src="${esc(b.logo_url)}" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover">`;
+  shell(true);brand();const w=await api('whoami');S.clinic=w.clinic;$('#clinicName').textContent=w.clinic;$('#who').innerHTML=`${esc(w.name)} <button class="btn s" id="so" style="margin-left:6px">Sign out</button>`;$('#so').onclick=signOut;
+  const d=$('#demoBar');if(d){if(m.orgs.settings?.demo){d.textContent='Demo clinic with made-up patients. No real records.'}else d.remove()}
+  await go('patients')}
+async function signOut(){try{localStorage.removeItem('tkOrg')}catch(e){}await sb.auth.signOut();signInScreen('Signed out.')}
+async function publicForm(tok){shell(false);const info=ok(await sb.rpc('form_link_info',{p_token:tok}));
+  if(!info){$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto"><h1 style="margin-top:0">This link has expired</h1><p>It may have been used already. Please ask the clinic for a new one.</p></div>`;return}
+  S.clinic=info.branding?.name||info.clinic;await R.patientform();const back=$('#view p');if(back&&back.querySelector('[data-go]'))back.remove();
+  $('#xf').onsubmit=async e=>{e.preventDefault();const o=formObj(e.target);if(!o.surname||!o.first)return toast('Please add your surname and first name');if(o.consent!=='Yes')return toast('Please tick the consent box so the clinic can keep your details');
+    const p={surname:o.surname,first_name:o.first,other_names:o.other||'',sex:o.sex||'',dob:o.dob||'',phone:o.phone||'',email:o.email||'',address:o.address||'',consent:'given',consent_by:'self',notice_version:'v1',consent_cross_border:false,chief_complaint:o.cc||'',symptoms:Object.fromEntries(SX.map(([k])=>[k,o[k]]).filter(x=>x[1]==='Yes')),history:pick(o,HXK)};
+    try{ok(await sb.rpc('submit_intake',{p_token:tok,p}));$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto"><h1 style="margin-top:0">Thank you</h1><p>${esc(S.clinic)} has your details. See you at your visit.</p></div>`}
+    catch(x){toast('That did not send. Please try again, or tell the clinic.')}}}
+
+(async()=>{if(!sb){$('#view').innerHTML='<div class="card">Could not load the sign-in library. Check the internet connection and reload.</div>';return}const f=new URLSearchParams(location.search).get('f');if(f)return publicForm(f);sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')signInScreen('Signed out.')});startLive()})();
+}
+</script>
+</body>
+</html>
