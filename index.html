@@ -123,11 +123,12 @@ body.solo main>.card{margin:0 auto!important;width:100%}
 .sp-card h2{margin:0 0 4px;font-size:23px}.sp-card label{margin-top:12px}
 .sp-card .btn.p{width:100%;margin-top:18px}
 .sp-foot{color:var(--mut);font-size:13px;margin-top:20px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.tt svg{width:20px;height:20px;overflow:visible}.tt .core{transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.4,0,.2,1)}.tt .mc{transform:translate(9px,-9px);transition:transform .45s cubic-bezier(.4,0,.2,1)}.tt .rays{transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .3s}:root[data-theme=dark] .tt .core{transform:scale(1.55)}:root[data-theme=dark] .tt .mc{transform:none}:root[data-theme=dark] .tt .rays{opacity:0;transform:rotate(90deg) scale(.4)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tt .core{transform:scale(1.55)}:root:not([data-theme=light]) .tt .mc{transform:none}:root:not([data-theme=light]) .tt .rays{opacity:0;transform:rotate(90deg) scale(.4)}}@media(prefers-reduced-motion:reduce){.tt *{transition:none!important}}.sp-foot .tt{width:34px;height:34px}.hr{white-space:nowrap}@media(max-width:699px){body.solo main{padding-bottom:0!important}}
 .lnk{border:0;background:none;color:var(--mut);text-decoration:underline;cursor:pointer;padding:4px;font-size:13px}
 </style>
 </head>
 <body>
-<header><span class="brand" id="brand"></span><nav id="nav" aria-label="Main"></nav><span class="hr"><span class="who" id="who"></span><button class="ib" data-thm="1" aria-label="Switch light or dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></span></header>
+<header><span class="brand" id="brand"></span><nav id="nav" aria-label="Main"></nav><span class="hr"><span class="who" id="who"></span><button class="ib tt" data-thm="1" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tkmh"><rect width="24" height="24" fill="#fff"/><circle class="mc" cx="17" cy="7" r="6.5" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tkmh)"/><path class="rays" d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button></span></header>
 <div class="demo" id="demoBar">Preview with made-up demo patients. No real records.</div>
 <main id="view"><p>Loading…</p></main>
 <div class="toast" id="toast"></div>
@@ -188,9 +189,10 @@ const R={};
 const LS=(()=>{try{localStorage.setItem('t','1');return localStorage}catch(e){return {}}})();
 if(LS.pv==='groups'){LS.pv='cards';LS.pgrp='1'}S.view=LS.pv==='cards'?'cards':'list';S.grp=LS.pgrp==='1';S.gb=LS.pg||'month';
 const THM=['auto','light','dark'];
-const applyTheme=()=>{const t=LS.theme||'auto',r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;document.querySelectorAll('[data-thm]').forEach(b=>b.title='Theme: '+(t==='auto'?'same as this device':t))};
-const cycleTheme=()=>{LS.theme=THM[(THM.indexOf(LS.theme||'auto')+1)%3];applyTheme();toast(LS.theme==='auto'?'Theme follows this device':LS.theme==='light'?'Light mode':'Dark mode')};
-applyTheme();
+const isDark=()=>{const t=LS.theme||'auto';return t==='dark'||(t==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)};
+const applyTheme=()=>{const t=LS.theme||'auto',r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;const l=isDark()?'Switch to light mode':'Switch to dark mode';document.querySelectorAll('[data-thm]').forEach(b=>{b.title=l;b.setAttribute('aria-label',l)})};
+const cycleTheme=()=>{LS.theme=isDark()?'light':'dark';applyTheme()};
+applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 const waNum=s=>{let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^0\d{10}$/.test(d))d='234'+d.slice(1);else if(/^[789]\d{9}$/.test(d))d='234'+d;return /^\d{10,15}$/.test(d)?d:''};
 const GB={month:['Last visit month',p=>p.last?new Date(p.last).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'No visit yet'],status:['Status',p=>p.status==='Draft'?'To check':'Checked'],dx:['Condition',p=>(p.dx||'Not recorded').split(/[.,;(]/)[0].trim()],lens:['Lens type',p=>p.lens||'No prescription'],age:['Age group',p=>{const a=+age(p.dob);return isNaN(a)?'Age unknown':a<18?'Under 18':a<40?'18 to 39':a<60?'40 to 59':'60 and over'}]};
 const ini=p=>esc((p.first[0]||'')+(p.surname[0]||''));
@@ -400,7 +402,7 @@ const Live={org:null,user:null,
 
 /* ========== Sign-in, clinic choice and the public patient form ========== */
 const shell=on=>{document.body.classList.toggle('solo',!on);['header','nav','#demoBar'].forEach(s=>{const el=document.querySelector(s);if(el)el.style.display=on?'':'none'})};
-const splash=inner=>`<div class="splash"><div class="sp">${TKMARK()}<div class="wm">tarc<em>Keeper</em></div><p class="sp-tag">Records for your clinic, kept simple and private.</p><div class="sp-card">${inner}</div><p class="sp-foot"><span>Each clinic sees only its own records.</span><button class="lnk" data-thm="1">Light or dark</button></p></div></div>`;
+const splash=inner=>`<div class="splash"><div class="sp">${TKMARK()}<div class="wm">tarc<em>Keeper</em></div><p class="sp-tag">Records for your clinic, kept simple and private.</p><div class="sp-card">${inner}</div><p class="sp-foot"><span>Each clinic sees only its own records.</span><button class="ib tt" data-thm="1" aria-label="${isDark()?'Switch to light mode':'Switch to dark mode'}" title="${isDark()?'Switch to light mode':'Switch to dark mode'}"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tkms"><rect width="24" height="24" fill="#fff"/><circle class="mc" cx="17" cy="7" r="6.5" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tkms)"/><path class="rays" d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button></p></div></div>`;
 function signInScreen(msg){shell(false);S.admin=false;S.viaMaster=false;$('#view').innerHTML=splash(`<h2>Sign in</h2><p class="mut" style="margin:0">Use the email your clinic set up for you.</p>
   <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
   <button class="btn p">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login yet? Your clinic owner sets one up for you.')}</p>`);
