@@ -157,6 +157,38 @@ body.solo main>.card{margin:0 auto!important;width:100%}
 #dfx{position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:0}body{position:relative}main{position:relative;z-index:1}.demo{position:relative;z-index:2}.splash>.sp{position:relative;z-index:1}.splash{position:relative}
 .sp .wm span,.sp-tag span,.sp-foot>span{background:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 calc(var(--ds)/4)}
 main h1{line-height:calc(var(--ds)*2);margin:calc(var(--ds)/2) 0}.subt{margin-bottom:var(--ds)}
+
+/* One orange accent: like the logo (eight charcoal dots, one orange square), each page gets a single orange thing,
+   chosen by accent() below. Every other highlight is charcoal. */
+.btn.p{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.p.acc{background:var(--pri);border-color:var(--pri);color:#fff}
+nav button.on{border-bottom-color:var(--ink)}nav button.on svg{stroke:var(--ink)}
+.subt button.on{border-bottom-color:var(--ink)}
+.seg button.on,.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg.on i{background:var(--ink)}
+.badge{background:var(--ink);color:var(--bg)}
+.pill{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.pill.draft{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--mut)}
+.av{background:var(--soft);color:var(--ink)}
+h3{color:var(--ink)}
+.visit{border-left-color:var(--ink)}
+.stat.hot b{color:var(--ink)}
+.stat.acc{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}.stat.acc b{color:var(--prit)}
+.demo{background:var(--soft);color:var(--mut)}
+@media(max-width:699px){nav button.on{color:var(--ink)}}
+/* Logo-ratio corners: the logo's orange square is 14 units wide with a 3.5 corner, a quarter of its side.
+   Every box rounds by a quarter of its height: tiles and cards are 4 dot steps (radius one step), controls
+   3 steps (radius 3/4 step), and small pills, badges and toggles follow the same quarter. */
+:root{--r:var(--ds);--rs:calc(var(--ds)*.75)}
+.btn,.ib,input,select,textarea,.tg,.seg{border-radius:var(--rs)}
+.btn.s{border-radius:calc(34px/4)}
+.seg button{border-radius:calc(36px/4)}
+.chip{border-radius:calc(38px/4)}
+.pill,.badge{border-radius:calc(18px/4)}
+.av{border-radius:10px}
+.tg i{border-radius:4.5px}.tg i:after{border-radius:3.5px}
+.sp-card{border-radius:var(--ds)}
+.sp-foot .tt{border-radius:calc(var(--ds)*1.25/4)}
 </style>
 </head>
 <body>
@@ -214,7 +246,10 @@ const GRP={new:'patients',link:'patients',photos:'patients',record:'patients',vi
 async function nav(){const q=await api('queue');const cur=GRP[S.tab]||S.tab;$('#nav').innerHTML=[...TABS,...(S.admin?[['master','Master','mst']]:[])].map(([k,l,ic])=>`<button data-tab="${k}" class="${cur===k?'on':''}"${cur===k?' aria-current="page"':''}>${ico(ic)}<span>${l}</span>${k==='queue'&&q.length?`<span class="badge">${q.length}</span>`:''}</button>`).join('')}
 function brand(){$('#brand').innerHTML=`<span class="lg">${BRAND.logo}</span><span><b>${esc(BRAND.name)}</b><small><span class="wm">tarc<em>Keeper</em></span>${S.viaMaster?' · master view':''}</small></span>`}
 const ptabs=a=>`<div class="subt" role="tablist">${[['patients','All patients'],['new','New patient'],['link','Send form link'],['photos','Form photos']].map(([k,l])=>`<button data-tab="${k}" role="tab" aria-selected="${a===k}" class="${a===k?'on':''}">${l}</button>`).join('')}</div>`;
-async function go(tab,arg){S.tab=tab;await nav();window.scrollTo(0,0);await (R[tab]||R.home)(arg)}
+async function go(tab,arg){S.tab=tab;await nav();window.scrollTo(0,0);await (R[tab]||R.home)(arg);accent()}
+/* The one orange thing on a page: what's waiting for you on Home if anything is, otherwise the page's main action */
+function accent(){const v=document.getElementById('view');if(!v)return;v.querySelectorAll('.acc').forEach(e=>e.classList.remove('acc'));
+  const wait=v.querySelector('.stat.hot');const el=wait||v.querySelector('.btn.p');if(el)el.classList.add('acc')}
 
 /* ========== Screens ========== */
 const R={};
@@ -480,7 +515,7 @@ const alignDots=()=>{const s=document.querySelector('.splash'),m=s&&s.querySelec
 const fx=()=>{alignDots();try{DF.snap();DF.sides()}catch(e){}};try{new MutationObserver(()=>requestAnimationFrame(fx)).observe(document.getElementById('view'),{childList:true});let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fx,80)});document.fonts&&document.fonts.ready.then(fx)}catch(e){}
 function signInScreen(msg){shell(false);S.admin=false;S.viaMaster=false;$('#view').innerHTML=splash(`<h2>Sign in</h2><p class="mut" style="margin:0">Use the email your clinic gave you.</p>
   <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
-  <button class="btn p">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login? Your clinic owner sets one up.')}</p>`);
+  <button class="btn p acc">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login? Your clinic owner sets one up.')}</p>`);
   $('#si').onsubmit=async e=>{e.preventDefault();$('#sim').textContent='Signing in…';const{error}=await sb.auth.signInWithPassword({email:$('#si_e').value.trim(),password:$('#si_p').value});
     if(error){$('#sim').textContent='That email and password did not match. Try again.';return}startLive()}}
 async function startLive(){const{data:{session}}=await sb.auth.getSession();if(!session)return signInScreen();Live.user=session.user;
