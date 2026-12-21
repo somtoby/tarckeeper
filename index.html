@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F7F3EE,#1b1a19);--card:light-dark(#fff,#252321);--soft:light-dark(#f4efe8,#2c2926);--ink:light-dark(#303030,#F7F3EE);--mut:light-dark(#6b645d,#ada59c);--line:light-dark(#e7e0d7,#3a3633);--pri:#B45F06;--prit:light-dark(#9a5005,#E8964A);--pri2:light-dark(#f8ece0,#3a2a1b);--dot:light-dark(#303030,#F7F3EE);--acc:#B45F06;--ok:#2f7d4f;--warn:light-dark(#fdf1e4,#3a2a12);--warnink:light-dark(#8a4b00,#ffc777);--r:16px;--rs:12px;--maxw:1280px;--gut:max(16px,calc((100% - var(--maxw))/2 + 24px))}
+:root{color-scheme:light dark;--bg:light-dark(#F7F3EE,#1b1a19);--card:light-dark(#fff,#252321);--soft:light-dark(#f4efe8,#2c2926);--ink:light-dark(#303030,#F7F3EE);--mut:light-dark(#6b645d,#ada59c);--line:light-dark(#e7e0d7,#3a3633);--pri:#B45F06;--prit:light-dark(#9a5005,#E8964A);--pri2:light-dark(#f8ece0,#3a2a1b);--dot:light-dark(#303030,#F7F3EE);--acc:#B45F06;--ok:#2f7d4f;--warn:light-dark(#fdf1e4,#3a2a12);--warnink:light-dark(#8a4b00,#ffc777);--r:16px;--rs:12px;--ds:16px;--maxw:1280px;--gut:max(16px,calc((100% - var(--maxw))/2 + 24px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -43,7 +43,7 @@ nav button.on{color:var(--ink);border-bottom-color:var(--pri)}nav button.on svg{
  nav button{flex:1;flex-direction:column;gap:3px;font-size:11.5px;padding:4px 2px;border:0;justify-content:center;min-height:48px}
  nav button.on{color:var(--prit)}nav button .badge{position:absolute;top:0;left:calc(50% + 6px)}}
 .demo{background:var(--pri2);color:var(--prit);font-size:13px;padding:5px var(--gut);border-bottom:1px solid var(--line)}
-main{max-width:var(--maxw);margin:0 auto;padding:20px 24px 32px}
+main{max-width:var(--maxw);margin:0 auto;padding:var(--ds) 24px calc(var(--ds)*2)}
 .subt{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .subt button{flex:none;border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
 .subt button:hover{color:var(--ink)}.subt button.on{color:var(--ink);border-bottom-color:var(--pri)}
@@ -55,7 +55,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:20px 24px 32px}
 .pc{border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;background:var(--card)}.pc:hover{border-color:var(--pri)}
 .av{width:40px;height:40px;border-radius:12px;background:var(--pri2);color:var(--prit);display:grid;place-items:center;font-weight:700;flex:none}
 .gh{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-weight:700}.gh:first-child{margin-top:4px}.gh .n{color:var(--mut);font-weight:400;font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--ds) calc(var(--ds)*1.25);margin-bottom:var(--ds)}
 h1{font-size:28px;line-height:1.15;margin:4px 0 12px;font-weight:600;letter-spacing:-.01em}h2{font-size:20px;margin:0 0 10px;font-weight:600}h3{font-size:15px;margin:14px 0 6px;color:var(--prit)}
 .lead{font-size:17px;color:var(--mut);margin:-8px 0 18px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -105,16 +105,16 @@ label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
 .upl{display:inline-flex;align-items:center;gap:8px}
 .upl input{display:none}
 .filled{box-shadow:0 0 0 2px #e0b040 !important;background:#fffbea !important;color:#303030 !important}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds);margin-bottom:var(--ds)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;text-align:left;font:inherit;color:inherit;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 button.stat{cursor:pointer}button.stat:hover{border-color:var(--pri)}
 .stat b{display:block;font-size:30px;line-height:1;font-weight:600;padding-top:4px}.stat span{color:var(--mut);font-size:14px}.stat.hot b{color:var(--prit)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .empty{text-align:center;padding:36px 18px;color:var(--mut)}.empty svg{width:44px;height:44px;opacity:.3;display:block;margin:0 auto 10px}
-.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.dash>div:first-child{grid-column:span 2}.dash>div>.card:last-child{margin-bottom:0}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds);align-items:start}.dash>div:first-child{grid-column:span 2}.dash>div>.card:last-child{margin-bottom:0}
 @media(max-width:999px){.dash{grid-template-columns:minmax(0,1fr)}.dash>div:first-child{grid-column:auto}}
-.hh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:4px 0 14px}.hh>div:first-child{grid-column:span 2}.hh .acts2{display:flex;gap:12px}.hh .acts2 .btn{flex:1;padding-left:8px;padding-right:8px}
-@media(max-width:999px){.hh{grid-template-columns:minmax(0,1fr)}.hh>div:first-child{grid-column:auto}}.hh h1{margin:2px 0 0}
+.hh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds);align-items:end;margin:0 0 var(--ds)}.hh p.mut{line-height:var(--ds)}.hh .btn{height:calc(var(--ds)*3)}.hh>div:first-child{grid-column:span 2;align-self:start}.hh .acts2{display:flex;gap:var(--ds)}.hh .acts2 .btn{flex:1;padding-left:8px;padding-right:8px}
+@media(max-width:999px){.hh{grid-template-columns:minmax(0,1fr)}.hh>div:first-child{grid-column:auto}}.hh h1{margin:calc(var(--ds)/2) 0 0}
 .mini{list-style:none;margin:0;padding:0}.mini li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.mini li:last-child{border-bottom:0}.mini .grow{line-height:1.3}
 .sm-only{display:none}td.nw{white-space:nowrap}
 @media(max-width:600px){.stats{gap:8px}.hh .acts2{gap:8px}.stat{padding:10px 12px;flex-direction:column;gap:4px}.stat b{font-size:24px}.stat span{font-size:12.5px;line-height:1.25}.sm-only{display:block}main{padding-left:14px;padding-right:14px}.card{padding:14px}h1{font-size:24px}.list td{padding:10px 6px}.list th{padding:8px 6px}}
@@ -138,14 +138,14 @@ body.solo main>.card{margin:0 auto!important;width:100%}
 
 /* Grid rule: on the sign-in page the dot pattern is the layout grid. --ds is one dot step; every size and gap below is whole steps,
    so the card's edges run through dot rows and columns and each text line sits in a band between two rows. */
-.splash{--cw:12}
-@media(min-width:400px){.splash{--cw:14}}
-@media(min-width:432px){.splash{--cw:16}}
-@media(min-width:1000px){.splash{--cw:14}}
+.splash{--cw:11}
+@media(min-width:400px){.splash{--cw:13}}
+@media(min-width:432px){.splash{--cw:15}}
+@media(min-width:1000px){.splash{--cw:15}}
 .sp{max-width:none;width:calc(var(--ds)*var(--cw))}
 .sp .tkm{margin:0 auto calc(var(--ds)/2)}
 .sp .wm{line-height:calc(var(--ds)*2);height:calc(var(--ds)*2)}
-.sp-tag{margin:0 0 var(--ds);line-height:var(--ds)}
+.sp-tag{margin:calc(var(--ds)/2) 0 var(--ds);line-height:var(--ds)}
 .sp-card{width:calc(var(--ds)*var(--cw));padding:var(--ds);border:0;box-shadow:inset 0 0 0 1px var(--line),0 1px 2px #0000000d,0 16px 40px -16px #00000029;border-radius:calc(var(--ds)*.75);line-height:var(--ds)}
 .sp-card h2,.sp-card p,.sp-card label{margin:0!important;line-height:var(--ds)}
 .sp-card h2+p{margin-bottom:var(--ds)!important}
@@ -154,7 +154,9 @@ body.solo main>.card{margin:0 auto!important;width:100%}
 .sp-card #sim,.sp-card .btn+p{margin-top:var(--ds)!important}.sp-card h2+p+.btn{margin-top:0!important}
 .sp-foot{margin:var(--ds) 0 0;height:var(--ds);line-height:var(--ds);gap:8px}
 .sp-foot .tt{width:calc(var(--ds)*1.25);height:calc(var(--ds)*1.25)}.sp-foot .tt svg{width:16px;height:16px}
-#dfx{position:fixed;inset:0;pointer-events:none;z-index:0}main{position:relative;z-index:1}.demo{position:relative;z-index:2}.splash>.sp{position:relative;z-index:1}.splash{position:relative}
+#dfx{position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:0}body{position:relative}main{position:relative;z-index:1}.demo{position:relative;z-index:2}.splash>.sp{position:relative;z-index:1}.splash{position:relative}
+.sp .wm span,.sp-tag span,.sp-foot>span{background:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 calc(var(--ds)/4)}
+main h1{line-height:calc(var(--ds)*2);margin:calc(var(--ds)/2) 0}.subt{margin-bottom:var(--ds)}
 </style>
 </head>
 <body>
@@ -432,7 +434,7 @@ const Live={org:null,user:null,
 
 /* ========== Sign-in, clinic choice and the public patient form ========== */
 const shell=on=>{document.body.classList.toggle('solo',!on);['header','nav','#demoBar'].forEach(s=>{const el=document.querySelector(s);if(el)el.style.display=on?'':'none'})};
-const splash=inner=>`<div class="splash"><div class="sp">${TKMARK()}<div class="wm">tarc<em>Keeper</em></div><p class="sp-tag">Records for your clinic, kept simple and private.</p><div class="sp-card">${inner}</div><p class="sp-foot"><span>Each clinic sees only its own records.</span><button class="ib tt" data-thm="1" aria-label="${isDark()?'Switch to light mode':'Switch to dark mode'}" title="${isDark()?'Switch to light mode':'Switch to dark mode'}"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tkms"><rect width="24" height="24" fill="#fff"/><circle class="mc" cx="17" cy="7" r="6.5" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tkms)"/><path class="rays" d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button></p></div></div>`;
+const splash=inner=>`<div class="splash"><div class="sp">${TKMARK()}<div class="wm"><span>tarc<em>Keeper</em></span></div><p class="sp-tag"><span>Records for your clinic, kept simple and private.</span></p><div class="sp-card">${inner}</div><p class="sp-foot"><span>Each clinic sees only its own records.</span><button class="ib tt" data-thm="1" aria-label="${isDark()?'Switch to light mode':'Switch to dark mode'}" title="${isDark()?'Switch to light mode':'Switch to dark mode'}"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tkms"><rect width="24" height="24" fill="#fff"/><circle class="mc" cx="17" cy="7" r="6.5" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tkms)"/><path class="rays" d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button></p></div></div>`;
 
 /* ========== Dot field: moire dots and faint tarcKeeper marks in empty space ==========
    The base dot grid always stays visible; dots only ever grow from it. Marks are absent next to the content
@@ -466,13 +468,16 @@ const DF=(()=>{const NS='http://www.w3.org/2000/svg';
     draw(layer(sp),{ds,ox:bx+ds/2,oy:by+ds/2,W,H,zoneL:c-half-ds*2,zoneR:c+half+ds*2,base:false})}
   function sides(){const g=document.getElementById('dfx'),m=document.querySelector('main');if(!g||!m)return;
     if(document.body.classList.contains('solo')){g.innerHTML='';return}
-    const ds=28,W=innerWidth,H=innerHeight,r=m.getBoundingClientRect();if(r.left<ds*3){g.innerHTML='';return}
-    const ox=r.left-ds*Math.floor(r.left/ds);draw(layer(g,true),{ds,ox,oy:ds,W,H,zoneL:r.left-ds/2,zoneR:r.right+ds/2,base:true})}
-  return{signin,sides}})();
+    const ds=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds'))||16,cs=getComputedStyle(m),r=m.getBoundingClientRect(),L=r.left+parseFloat(cs.paddingLeft),R=r.right-parseFloat(cs.paddingRight),T=r.top+scrollY+parseFloat(cs.paddingTop);
+    if(L<ds*3){g.innerHTML='';return}const W=document.documentElement.clientWidth,H=Math.max(document.documentElement.scrollHeight,innerHeight);g.style.height=H+'px';
+    draw(layer(g,false),{ds,ox:L+ds/2-ds*Math.ceil(L/ds),oy:T+ds/2-ds*Math.ceil(T/ds),W,H,zoneL:L-ds,zoneR:R+ds,base:true})}
+  /* round every box up to whole dot steps so its bottom edge also falls midway between rows */
+  function snap(){const ds=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds'))||16;document.querySelectorAll('main .card,main .stat,main .subt,main .hh').forEach(e=>{e.style.minHeight='';const hh=e.getBoundingClientRect().height;if(hh)e.style.minHeight=Math.ceil(hh/ds-.02)*ds+'px'})}
+  return{signin,sides,snap}})();
 /* Line the sign-in page's dot pattern up with the logo: the logo is 3 pattern steps wide, so each of its 9 circles sits on a pattern dot */
 const alignDots=()=>{const s=document.querySelector('.splash'),m=s&&s.querySelector('.tkm');if(!m)return;const a=s.getBoundingClientRect(),b=m.getBoundingClientRect(),ds=b.width/3;if(!ds)return;
   s.style.backgroundSize=ds+'px '+ds+'px';s.style.backgroundPosition=(b.left+b.width/2-a.left-ds/2)+'px '+(b.top+b.height/2-a.top-ds/2)+'px';try{DF.signin()}catch(e){}};
-const fx=()=>{alignDots();try{DF.sides()}catch(e){}};try{new MutationObserver(()=>requestAnimationFrame(fx)).observe(document.getElementById('view'),{childList:true});let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fx,80)});document.fonts&&document.fonts.ready.then(alignDots)}catch(e){}
+const fx=()=>{alignDots();try{DF.snap();DF.sides()}catch(e){}};try{new MutationObserver(()=>requestAnimationFrame(fx)).observe(document.getElementById('view'),{childList:true});let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fx,80)});document.fonts&&document.fonts.ready.then(fx)}catch(e){}
 function signInScreen(msg){shell(false);S.admin=false;S.viaMaster=false;$('#view').innerHTML=splash(`<h2>Sign in</h2><p class="mut" style="margin:0">Use the email your clinic gave you.</p>
   <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
   <button class="btn p">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login? Your clinic owner sets one up.')}</p>`);
