@@ -126,6 +126,25 @@ body.solo main>.card{margin:0 auto!important;width:100%}
 .sp-foot{color:var(--mut);font-size:13px;margin-top:20px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
 .tt svg{width:20px;height:20px;overflow:visible}.tt .core{transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.4,0,.2,1)}.tt .mc{transform:translate(9px,-9px);transition:transform .45s cubic-bezier(.4,0,.2,1)}.tt .rays{transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .3s}:root[data-theme=dark] .tt .core{transform:scale(1.55)}:root[data-theme=dark] .tt .mc{transform:none}:root[data-theme=dark] .tt .rays{opacity:0;transform:rotate(90deg) scale(.4)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tt .core{transform:scale(1.55)}:root:not([data-theme=light]) .tt .mc{transform:none}:root:not([data-theme=light]) .tt .rays{opacity:0;transform:rotate(90deg) scale(.4)}}@media(prefers-reduced-motion:reduce){.tt *{transition:none!important}}.sp-foot .tt{width:34px;height:34px}.hr{white-space:nowrap}@media(max-width:699px){body.solo main{padding-bottom:0!important}}
 .lnk{border:0;background:none;color:var(--mut);text-decoration:underline;cursor:pointer;padding:4px;font-size:13px}
+
+/* Grid rule: on the sign-in page the dot pattern is the layout grid. --ds is one dot step; every size and gap below is whole steps,
+   so the card's edges run through dot rows and columns and each text line sits in a band between two rows. */
+.splash{--cw:12}
+@media(min-width:400px){.splash{--cw:14}}
+@media(min-width:432px){.splash{--cw:16}}
+@media(min-width:1000px){.splash{--cw:14}}
+.sp{max-width:none;width:calc(var(--ds)*var(--cw))}
+.sp .tkm{margin:0 auto calc(var(--ds)/2)}
+.sp .wm{line-height:calc(var(--ds)*2);height:calc(var(--ds)*2)}
+.sp-tag{margin:0 0 var(--ds);line-height:var(--ds)}
+.sp-card{width:calc(var(--ds)*var(--cw));padding:var(--ds);border:0;box-shadow:inset 0 0 0 1px var(--line),0 1px 2px #0000000d,0 16px 40px -16px #00000029;border-radius:calc(var(--ds)*.75);line-height:var(--ds)}
+.sp-card h2,.sp-card p,.sp-card label{margin:0!important;line-height:var(--ds)}
+.sp-card h2+p{margin-bottom:var(--ds)!important}
+.sp-card input{height:calc(var(--ds)*2);margin:0}
+.sp-card .btn{display:flex;width:100%;min-height:calc(var(--ds)*2);height:calc(var(--ds)*2);margin:var(--ds) 0 0!important;padding-top:0;padding-bottom:0}
+.sp-card #sim,.sp-card .btn+p{margin-top:var(--ds)!important}.sp-card h2+p+.btn{margin-top:0!important}
+.sp-foot{margin:var(--ds) 0 0;height:var(--ds);line-height:var(--ds);gap:8px}
+.sp-foot .tt{width:calc(var(--ds)*1.25);height:calc(var(--ds)*1.25)}.sp-foot .tt svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -408,9 +427,9 @@ const splash=inner=>`<div class="splash"><div class="sp">${TKMARK()}<div class="
 const alignDots=()=>{const s=document.querySelector('.splash'),m=s&&s.querySelector('.tkm');if(!m)return;const a=s.getBoundingClientRect(),b=m.getBoundingClientRect(),ds=b.width/3;if(!ds)return;
   s.style.backgroundSize=ds+'px '+ds+'px';s.style.backgroundPosition=(b.left+b.width/2-a.left-ds/2)+'px '+(b.top+b.height/2-a.top-ds/2)+'px'};
 try{new MutationObserver(()=>requestAnimationFrame(alignDots)).observe(document.getElementById('view'),{childList:true});addEventListener('resize',alignDots);document.fonts&&document.fonts.ready.then(alignDots)}catch(e){}
-function signInScreen(msg){shell(false);S.admin=false;S.viaMaster=false;$('#view').innerHTML=splash(`<h2>Sign in</h2><p class="mut" style="margin:0">Use the email your clinic set up for you.</p>
+function signInScreen(msg){shell(false);S.admin=false;S.viaMaster=false;$('#view').innerHTML=splash(`<h2>Sign in</h2><p class="mut" style="margin:0">Use the email your clinic gave you.</p>
   <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
-  <button class="btn p">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login yet? Your clinic owner sets one up for you.')}</p>`);
+  <button class="btn p">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login? Your clinic owner sets one up.')}</p>`);
   $('#si').onsubmit=async e=>{e.preventDefault();$('#sim').textContent='Signing in…';const{error}=await sb.auth.signInWithPassword({email:$('#si_e').value.trim(),password:$('#si_p').value});
     if(error){$('#sim').textContent='That email and password did not match. Try again.';return}startLive()}}
 async function startLive(){const{data:{session}}=await sb.auth.getSession();if(!session)return signInScreen();Live.user=session.user;
