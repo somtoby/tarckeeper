@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F7F3EE,#1b1a19);--card:light-dark(#fff,#252321);--soft:light-dark(#f4efe8,#2c2926);--ink:light-dark(#303030,#F7F3EE);--mut:light-dark(#6b645d,#ada59c);--line:light-dark(#e7e0d7,#3a3633);--pri:#B45F06;--prit:light-dark(#9a5005,#E8964A);--pri2:light-dark(#f8ece0,#3a2a1b);--dot:light-dark(#303030,#F7F3EE);--acc:#B45F06;--ok:#2f7d4f;--warn:light-dark(#fdf1e4,#3a2a12);--warnink:light-dark(#8a4b00,#ffc777);--r:16px;--rs:12px}
+:root{color-scheme:light dark;--bg:light-dark(#F7F3EE,#1b1a19);--card:light-dark(#fff,#252321);--soft:light-dark(#f4efe8,#2c2926);--ink:light-dark(#303030,#F7F3EE);--mut:light-dark(#6b645d,#ada59c);--line:light-dark(#e7e0d7,#3a3633);--pri:#B45F06;--prit:light-dark(#9a5005,#E8964A);--pri2:light-dark(#f8ece0,#3a2a1b);--dot:light-dark(#303030,#F7F3EE);--acc:#B45F06;--ok:#2f7d4f;--warn:light-dark(#fdf1e4,#3a2a12);--warnink:light-dark(#8a4b00,#ffc777);--r:16px;--rs:12px;--maxw:1280px;--gut:max(16px,calc((100% - var(--maxw))/2 + 24px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,.brand b,.wm,.stat b{font-family:'Josefin Sans',Figtree,system-ui,sans-serif}
 .d{fill:var(--dot)}.ds{stroke:var(--dot)}
 .wm{font-weight:400;letter-spacing:-.01em}.wm em{font-style:normal;font-weight:600;color:var(--pri)}
-header{position:sticky;top:0;z-index:7;background:var(--card);border-bottom:1px solid var(--line);padding:0 20px;display:flex;gap:24px;align-items:center;min-height:64px}
+header{position:sticky;top:0;z-index:7;background:var(--card);border-bottom:1px solid var(--line);padding:0 var(--gut);display:flex;gap:20px;align-items:center;min-height:60px}
 .brand{display:flex;align-items:center;gap:10px;flex:none}.brand .lg{width:38px;height:38px;flex:none;display:grid;place-items:center}.brand svg,.brand img{width:38px;height:38px;display:block}
 .brand b{font-size:19px;font-weight:700;line-height:1.1;display:block;padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(42vw,340px)}.brand small{display:block;font-size:13px;color:var(--mut);line-height:1.2}
 .tl{width:38px;height:38px;border-radius:11px;background:var(--pri);color:#fff;display:grid;place-items:center;font:700 19px 'Josefin Sans',sans-serif}
@@ -30,14 +30,14 @@ nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;st
 nav button:hover{color:var(--ink)}
 nav button.on{color:var(--ink);border-bottom-color:var(--pri)}nav button.on svg{stroke:var(--pri)}
 .badge{background:var(--pri);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;line-height:18px;font-weight:700}
-@media(max-width:699px){header{padding:0 14px;min-height:58px;gap:10px}main{padding-bottom:100px!important}.who{display:none}
+@media(max-width:699px){header{padding:0 14px;min-height:56px;gap:10px}.demo{padding:5px 14px}main{padding:14px 14px 0}main{padding-bottom:100px!important}.who{display:none}
  nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:0}
  nav button{flex:1;flex-direction:column;gap:3px;font-size:11.5px;padding:4px 2px;border:0;justify-content:center;min-height:48px}
  nav button.on{color:var(--prit)}nav button .badge{position:absolute;top:0;left:calc(50% + 6px)}}
-.demo{background:var(--pri2);color:var(--prit);font-size:13px;padding:5px 20px;border-bottom:1px solid var(--line)}
-main{max-width:1200px;margin:0 auto;padding:20px 24px}
+.demo{background:var(--pri2);color:var(--prit);font-size:13px;padding:5px var(--gut);border-bottom:1px solid var(--line)}
+main{max-width:var(--maxw);margin:0 auto;padding:20px 24px 32px}
 .subt{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.subt button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.subt button{flex:none;border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
 .subt button:hover{color:var(--ink)}.subt button.on{color:var(--ink);border-bottom-color:var(--pri)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--rs);overflow:hidden;padding:2px;gap:2px;background:var(--card)}.seg button{border:0;background:none;padding:6px 14px;cursor:pointer;min-height:36px;border-radius:9px;font-weight:600}.seg button.on{background:var(--pri);color:#fff}
 .tg{border:1px solid var(--line);background:var(--card);border-radius:var(--rs);padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-weight:600}
@@ -97,12 +97,18 @@ label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
 .upl{display:inline-flex;align-items:center;gap:8px}
 .upl input{display:none}
 .filled{box-shadow:0 0 0 2px #e0b040 !important;background:#fffbea !important;color:#303030 !important}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;font:inherit;color:inherit}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;text-align:left;font:inherit;color:inherit;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 button.stat{cursor:pointer}button.stat:hover{border-color:var(--pri)}
-.stat b{display:block;font-size:32px;line-height:1;font-weight:600;padding-top:4px;margin-bottom:6px}.stat span{color:var(--mut);font-size:14px}.stat.hot b{color:var(--prit)}
+.stat b{display:block;font-size:30px;line-height:1;font-weight:600;padding-top:4px}.stat span{color:var(--mut);font-size:14px}.stat.hot b{color:var(--prit)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .empty{text-align:center;padding:36px 18px;color:var(--mut)}.empty svg{width:44px;height:44px;opacity:.3;display:block;margin:0 auto 10px}
+.dash{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:start}.dash>div>.card:last-child{margin-bottom:0}
+@media(max-width:999px){.dash{grid-template-columns:minmax(0,1fr)}}
+.hh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 14px}.hh h1{margin:2px 0 0}
+.mini{list-style:none;margin:0;padding:0}.mini li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.mini li:last-child{border-bottom:0}.mini .grow{line-height:1.3}
+.sm-only{display:none}td.nw{white-space:nowrap}
+@media(max-width:600px){.stats{gap:8px}.stat{padding:10px 12px;flex-direction:column;gap:4px}.stat b{font-size:24px}.stat span{font-size:12.5px;line-height:1.25}.sm-only{display:block}main{padding-left:14px;padding-right:14px}.card{padding:14px}h1{font-size:24px}.list td{padding:10px 6px}.list th{padding:8px 6px}}
 .mh{display:flex;gap:14px;align-items:center;margin:8px 0 18px}.mh .tkm{width:48px;height:48px;flex:none}
 @media(max-width:600px){h1{font-size:26px}.hide-sm{display:none}}
 body.solo main{max-width:none;min-height:calc(100vh / var(--z,1));display:flex;flex-direction:column;justify-content:center;padding:16px}
@@ -143,7 +149,7 @@ const api=async(fn,...a)=>{try{return await Live[fn](...a)}catch(e){toast(e.mess
 
 /* ========== Helpers ========== */
 /* Scale the whole app with the window on desktop; phones and tablets stay at 1 */
-const fit=()=>{const w=innerWidth,z=w>=1440?Math.min(1.25,w/1440):1;document.documentElement.style.setProperty('--z',z);document.body.style.zoom=z===1?'':z};
+const fit=()=>{document.documentElement.style.setProperty('--z',1);document.body.style.zoom=''};
 fit();addEventListener('resize',fit);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,12 +195,12 @@ const waNum=s=>{let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.
 const GB={month:['Last visit month',p=>p.last?new Date(p.last).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'No visit yet'],status:['Status',p=>p.status==='Draft'?'To check':'Checked'],dx:['Condition',p=>(p.dx||'Not recorded').split(/[.,;(]/)[0].trim()],lens:['Lens type',p=>p.lens||'No prescription'],age:['Age group',p=>{const a=+age(p.dob);return isNaN(a)?'Age unknown':a<18?'Under 18':a<40?'18 to 39':a<60?'40 to 59':'60 and over'}]};
 const ini=p=>esc((p.first[0]||'')+(p.surname[0]||''));
 const pcard=p=>`<div class="pc" data-pid="${esc(p.id)}"><div class="row"><span class="av">${ini(p)}</span><div class="grow"><b>${esc(full(p))}</b><div class="mut">${esc(p.id)} · ${esc(age(p.dob))} yrs</div></div></div><div class="mut" style="margin-top:8px">${esc(p.dx||'No condition recorded')}${p.lens?' · '+esc(p.lens):''}</div><div class="row" style="margin-top:6px;justify-content:space-between"><span class="mut">Last visit ${esc(fmtD(p.last)||'none')}</span>${p.status==='Draft'?'<span class="pill draft">to check</span>':'<span class="pill">'+p.nv+' visit'+(p.nv===1?'':'s')+'</span>'}</div></div>`;
-const ptable=rows=>`<div class="scroll"><table class="list"><tr><th>Patient</th><th class="hide-sm">ID</th><th>Phone</th><th class="hide-sm">Condition</th><th>Last visit</th></tr>${rows.map(p=>`<tr class="click" data-pid="${esc(p.id)}"><td><b>${esc(full(p))}</b> ${p.status==='Draft'?'<span class="pill draft">to check</span>':''}</td><td class="hide-sm mut">${esc(p.id)}</td><td>${esc(p.phone)}</td><td class="hide-sm">${esc(p.dx)}</td><td>${esc(fmtD(p.last))}</td></tr>`).join('')}</table></div>`;
+const ptable=rows=>`<div class="scroll"><table class="list"><tr><th>Patient</th><th class="hide-sm">ID</th><th class="hide-sm">Phone</th><th class="hide-sm">Condition</th><th>Last visit</th></tr>${rows.map(p=>`<tr class="click" data-pid="${esc(p.id)}"><td><b>${esc(full(p))}</b> ${p.status==='Draft'?'<span class="pill draft">to check</span>':''}<span class="sm-only mut">${esc(p.phone)}${p.dx?' · '+esc(p.dx):''}</span></td><td class="hide-sm mut">${esc(p.id)}</td><td class="hide-sm nw">${esc(p.phone)}</td><td class="hide-sm">${esc(p.dx)}</td><td class="nw">${esc(fmtD(p.last))}</td></tr>`).join('')}</table></div>`;
 R.patients=async()=>{
   $('#view').innerHTML=`<h1>Patients</h1>${ptabs('patients')}<div class="card"><input id="q" placeholder="Search by name, phone or patient ID" value="${esc(S.q)}" autocomplete="off" aria-label="Search patients">
   <div class="row" style="margin-top:12px"><div class="seg" id="seg" role="group" aria-label="View">${[['list','List'],['cards','Cards']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${S.view===k}" class="${S.view===k?'on':''}">${l}</button>`).join('')}</div>
   <button class="tg ${S.grp?'on':''}" id="grp" aria-pressed="${S.grp}"><i></i>Group</button>
-  <span class="row" id="gbw" style="display:${S.grp?'flex':'none'}"><label for="gb" class="mut" style="margin:0">by</label><select id="gb" style="width:auto">${Object.entries(GB).map(([k,[l]])=>`<option value="${k}" ${S.gb===k?'selected':''}>${l}</option>`).join('')}</select></span><span class="mut grow" id="cnt" style="text-align:right"></span></div>
+  <span class="row" id="gbw" style="display:${S.grp?'flex':'none'}"><label for="gb" class="mut" style="margin:0">by</label><select id="gb" style="width:auto">${Object.entries(GB).map(([k,[l]])=>`<option value="${k}" ${S.gb===k?'selected':''}>${l}</option>`).join('')}</select></span><span class="mut grow" id="cnt" style="text-align:right;white-space:nowrap"></span></div>
   <div id="plist" style="margin-top:14px"></div></div>`;
   const body=rows=>S.view==='list'?ptable(rows):`<div class="pcards">${rows.map(pcard).join('')}</div>`;
   const draw=async()=>{const rows=await api('search',S.q);$('#cnt').textContent=rows.length+' patient'+(rows.length===1?'':'s');
@@ -211,10 +217,14 @@ R.patients=async()=>{
 R.home=async()=>{const rows=await api('search',''),q=await api('queue');const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);const seen=rows.filter(p=>p.last&&p.last>=wk).length;
   const h=new Date().getHours(),gr=h<12?'Good morning':h<17?'Good afternoon':'Good evening',nm=String(S.me||'').split(/[ @.]/)[0];
   const recent=rows.filter(p=>p.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,5);
-  $('#view').innerHTML=`<p class="mut" style="margin:6px 0 0">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p><h1>${gr}${nm&&!/^demo$/i.test(nm)?', '+esc(nm):''}</h1><p class="lead">${esc(S.clinic)}</p>
-  <div class="stats"><button class="stat" data-tab="patients"><b>${rows.length}</b><span>Patients</span></button><button class="stat ${q.length?'hot':''}" data-tab="queue"><b>${q.length}</b><span>Waiting to be checked</span></button><div class="stat"><b>${seen}</b><span>Seen in the last 7 days</span></div></div>
-  <div class="card"><h2>Find or add a patient</h2><input id="hq" placeholder="Search by name, phone or patient ID, then press Enter" autocomplete="off" aria-label="Find a patient"><div class="acts"><button class="btn p" data-go="new">New patient</button><button class="btn" data-go="link">Send form link</button><button class="btn" data-go="photos">Add form photos</button></div></div>
-  <div class="card"><div class="row" style="margin-bottom:6px"><h2 class="grow" style="margin:0">Recent patients</h2><button class="btn s" data-tab="patients">All patients</button></div>${recent.length?ptable(recent):'<p class="mut">No visits yet. Add a patient to get started.</p>'}</div>`;
+  let L=[];try{L=(await api('links')).slice(0,4)}catch(e){}
+  const qi=x=>`<li><span class="av">${ini(x.p)}</span><span class="grow"><b>${esc(full(x.p))}</b><br><span class="mut">${esc(x.v.source||'')} · ${esc(fmtD(x.v.date)||'no date')}</span></span><button class="btn s" data-tab="queue">Check</button></li>`;
+  $('#view').innerHTML=`<div class="hh"><div><p class="mut" style="margin:0">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${esc(S.clinic)}</p><h1>${gr}${nm&&!/^demo$/i.test(nm)?', '+esc(nm):''}</h1></div><div class="row"><button class="btn p" data-go="new">New patient</button><button class="btn" data-go="link">Send form link</button><button class="btn hide-sm" data-go="photos">Add form photos</button></div></div>
+  <div class="stats"><button class="stat" data-tab="patients"><b>${rows.length}</b><span>Patients</span></button><button class="stat ${q.length?'hot':''}" data-tab="queue"><b>${q.length}</b><span>To check</span></button><div class="stat"><b>${seen}</b><span>Seen this week</span></div></div>
+  <div class="dash"><div><div class="card"><input id="hq" placeholder="Find a patient by name, phone or ID, then press Enter" autocomplete="off" aria-label="Find a patient"><div class="row" style="margin:16px 0 4px"><h2 class="grow" style="margin:0">Recent patients</h2><button class="btn s" data-tab="patients">All patients</button></div>${recent.length?ptable(recent):'<p class="mut">No visits yet. Add a patient to get started.</p>'}</div></div>
+  <div><div class="card"><div class="row" style="margin-bottom:4px"><h2 class="grow" style="margin:0">To check</h2>${q.length?`<span class="pill draft">${q.length}</span>`:''}</div>${q.length?`<ul class="mini">${q.slice(0,4).map(qi).join('')}</ul>`:`<p class="mut" style="margin:0">Nothing waiting. Records from patient forms and form photos land here for a check.</p>`}</div>
+  <div class="card"><div class="row" style="margin-bottom:4px"><h2 class="grow" style="margin:0">Form links</h2><button class="btn s" data-go="link">Send one</button></div>${L.length?`<ul class="mini">${L.map(l=>`<li><span class="grow"><b>${esc(l.name)}</b><br><span class="mut">${esc(l.created)}</span></span><span class="pill${l.status==='Waiting'?' draft':''}">${esc(l.status)}</span></li>`).join('')}</ul>`:`<p class="mut" style="margin:0">No links sent yet. Send one so a patient fills their own details before the visit.</p>`}</div>
+</div></div>`;
   $('#hq').onkeydown=e=>{if(e.key==='Enter'){S.q=e.target.value.trim();go('patients')}}};
 
 R.record=async pid=>{
@@ -382,9 +392,9 @@ const Live={org:null,user:null,
   async queue(){const vs=ok(await sb.from('visits').select('*,patients(*)').eq('org_id',Live.org.id).eq('status','draft').order('created_at'));return vs.map(v=>({v:toV(v,v.patients.patient_no),p:toP(v.patients)}))},
   async confirm(pno,vno){const r=ok(await sb.from('visits').select('id').eq('org_id',Live.org.id).eq('visit_no',vno).single());ok(await sb.rpc('confirm_visit',{p_visit:r.id}));return true},
   async links(){const L=ok(await sb.from('form_links').select('label,created_at,used_at,expires_at').eq('org_id',Live.org.id).order('created_at',{ascending:false}).limit(20));
-    return L.map(l=>({name:l.label||'New patient (no name)',created:new Date(l.created_at).toLocaleString(),status:l.used_at?'Used':(new Date(l.expires_at)<new Date()?'Expired':'Waiting')}))},
+    return L.map(l=>({name:l.label||'New patient (no name)',created:new Date(l.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),status:l.used_at?'Used':(new Date(l.expires_at)<new Date()?'Expired':'Waiting')}))},
   async newLink(name){const t=ok(await sb.rpc('create_form_link',{p_org:Live.org.id,p_label:name||null,p_patient:null}));const u=new URL(location.href);u.search='?f='+encodeURIComponent(t);u.hash='';return{token:t,url:u.toString()}},
-  async photos(){const F=ok(await sb.from('files').select('name,created_at,status,patient_id').eq('org_id',Live.org.id).eq('kind','form_photo').order('created_at',{ascending:false}));return F.map(f=>({name:f.name,added:new Date(f.created_at).toLocaleString(),status:f.status==='read'?'Read, waiting for check':'Waiting to be read',pid:''}))},
+  async photos(){const F=ok(await sb.from('files').select('name,created_at,status,patient_id').eq('org_id',Live.org.id).eq('kind','form_photo').order('created_at',{ascending:false}));return F.map(f=>({name:f.name,added:new Date(f.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),status:f.status==='read'?'Read, waiting for check':'Waiting to be read',pid:''}))},
   async settings(){return{clinic:Live.org.name,aiReading:!!Live.org.settings?.ai_photo_reading}}
 };
 
