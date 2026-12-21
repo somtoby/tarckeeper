@@ -123,7 +123,7 @@ button.stat{cursor:pointer}button.stat:hover{border-color:var(--pri)}
 body.solo main{max-width:none;min-height:calc(100vh / var(--z,1));display:flex;flex-direction:column;justify-content:center;padding:16px}
 body.solo main:has(.splash){padding:0}
 body.solo main>.card{margin:0 auto!important;width:100%}
-.splash{flex:1;display:grid;place-items:center;padding:24px 16px;background-image:radial-gradient(circle,color-mix(in srgb,var(--dot) 14%,transparent) 1.3px,transparent 1.7px);background-size:var(--ds) var(--ds);--ds:24px}
+.splash{flex:1;display:grid;place-items:center;padding:24px 16px;background-image:radial-gradient(circle,color-mix(in srgb,var(--dot) 20%,transparent) .6px,transparent 1px);background-size:var(--ds) var(--ds);--ds:24px}
 @media(min-width:1000px){.splash{--ds:28px}}
 .sp{width:100%;max-width:400px;text-align:center}
 .sp .tkm{width:calc(var(--ds,24px)*3);height:calc(var(--ds,24px)*3);display:block;margin:0 auto 16px}
@@ -448,17 +448,17 @@ const DF=(()=>{const NS='http://www.w3.org/2000/svg';
       if(cx<ds||cx>W-ds||cy<ds*1.5||cy>H-ds)continue;if(!(tOf(cx-1.5*ds)>=0&&tOf(cx+1.5*ds)>=0))continue;
       const t=cx<zoneL?(zoneL-cx-1.5*ds)/Math.max(zoneL-2.5*ds,1):(cx-zoneR-1.5*ds)/Math.max(W-zoneR-2.5*ds,1);
       if(rnd(i,j,1)<curve(t)){const nb=G.filter(g=>Math.abs(g.cx-cx)<=4*ds+1&&Math.abs(g.cy-cy)<=4*ds+1).map(g=>g.q);const opts=[0,1,2,3].filter(q=>!nb.includes(q));const pool=opts.length?opts:[0,1,2,3];const q=pool[Math.floor(rnd(i,j,6)*pool.length)];
-        G.push({cx,cy,q,sx:[1,0,-1,0][q],sy:[0,1,0,-1][q],sc:.82+.3*rnd(i,j,2),rot:-8+8*(rnd(i,j,3)-.5)+q*90,p:6+3*rnd(i,j,4)})}}
-    const big=6.5/24*ds,b0=1.5;let o='';const i1=Math.floor(-ox/ds)-1,j1=Math.floor(-oy/ds)-1;
+        G.push({cx,cy,q,sx:[1,0,-1,0][q],sy:[0,1,0,-1][q],sc:.82+.3*rnd(i,j,2),rot:-8+8*(rnd(i,j,3)-.5)+q*90,p:4+2.5*rnd(i,j,4)})}}
+    const big=6.5/24*ds,bOf=t=>.7+1.1*Math.min(1,Math.max(0,t));let o='';const i1=Math.floor(-ox/ds)-1,j1=Math.floor(-oy/ds)-1;
     for(let j=j1;j<j1+H/ds+3;j++)for(let i=i1;i<i1+W/ds+3;i++){const x=ox+i*ds,y=oy+j*ds;if(x<0||x>W||y<0||y>H)continue;const inZone=tOf(x)<0;
       if(inZone&&!base)continue;
-      const m=(Math.cos(x*.05+y*.012)+Math.cos(x*.046-y*.016)+2)/4;let r=inZone?b0:b0*(1+.9*m),p=12;
+      const m=(Math.cos(x*.05+y*.012)+Math.cos(x*.046-y*.016)+2)/4,tt=inZone?0:tOf(x),b0=bOf(tt);let r=b0*(1+.9*m*Math.min(1,tt*2)),p=19-10*Math.min(1,tt);
       let own=null,inf=0;if(!inZone)for(const g of G){const dx=(x-g.cx)/ds,dy=(y-g.cy)/ds;if(Math.abs(dx)<=1.01&&Math.abs(dy)<=1.01){own=g;break}const d=Math.hypot(dx,dy);if(d<3.2)inf=Math.max(inf,Math.exp(-((d-1.2)**2)/1.1))}
-      if(own){if(Math.round((x-own.cx)/ds)===own.sx&&Math.round((y-own.cy)/ds)===own.sy)continue;r=big*own.sc*(.92+.16*rnd(i,j,5));p=own.p}else{r=r+(big*.55-r)*inf;p=12-3*inf}
-      if(!base&&r<b0+.15&&!own)continue;
+      if(own){if(Math.round((x-own.cx)/ds)===own.sx&&Math.round((y-own.cy)/ds)===own.sy)continue;r=big*own.sc*(.92+.16*rnd(i,j,5));p=own.p}else{r=r+(big*.55-r)*inf;p=p-(p-5.5)*inf}
+      if(!base&&r<.85&&!own)continue;
       o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" style="fill:${mix(p)}"/>`}
     for(const g of G){const k=ds/24*g.sc,x=g.cx+g.sx*ds,y=g.cy+g.sy*ds,s=14*k,a=3.8*k;
-      o+=`<g transform="rotate(${g.rot.toFixed(1)} ${x} ${y})" style="stroke:${mix(g.p+2)};fill:var(--bg)" stroke-width="${(2.4*k).toFixed(2)}" stroke-linecap="round"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="${3.5*k}"/><path d="M${x-a} ${y}H${x+a}M${x} ${y-a}V${y+a}" fill="none"/></g>`}
+      o+=`<g transform="rotate(${g.rot.toFixed(1)} ${x} ${y})" style="stroke:${mix(g.p+1.5)};fill:var(--bg)" stroke-width="${(2.4*k).toFixed(2)}" stroke-linecap="round"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="${3.5*k}"/><path d="M${x-a} ${y}H${x+a}M${x} ${y-a}V${y+a}" fill="none"/></g>`}
     svg.innerHTML=o}
   const layer=(host,fixed)=>{let s=host.querySelector(':scope>svg.dfx');if(!s){s=document.createElementNS(NS,'svg');s.setAttribute('class','dfx');s.setAttribute('aria-hidden','true');s.style.cssText=`position:${fixed?'fixed':'absolute'};inset:0;width:100%;height:100%;pointer-events:none;z-index:0`;host.prepend(s)}return s};
   function signin(){const sp=document.querySelector('.splash'),card=sp&&sp.querySelector('.sp-card');if(!card)return;const cs=getComputedStyle(sp),ds=parseFloat(cs.backgroundSize),[bx,by]=cs.backgroundPosition.split(' ').map(parseFloat);if(!ds)return;
