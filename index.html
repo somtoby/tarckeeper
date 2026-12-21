@@ -153,11 +153,12 @@ body.solo main>.card{margin:0 auto!important;width:100%}
 .sp-card #sim,.sp-card .btn+p{margin-top:var(--ds)!important}.sp-card h2+p+.btn{margin-top:0!important}
 .sp-foot{margin:var(--ds) 0 0;height:var(--ds);line-height:var(--ds);gap:8px}
 .sp-foot .tt{width:calc(var(--ds)*1.25);height:calc(var(--ds)*1.25)}.sp-foot .tt svg{width:16px;height:16px}
+#dfx{position:fixed;inset:0;pointer-events:none;z-index:0}main{position:relative;z-index:1}.demo{position:relative;z-index:2}.splash>.sp{position:relative;z-index:1}.splash{position:relative}
 </style>
 </head>
 <body>
 <header><span class="brand" id="brand"></span><nav id="nav" aria-label="Main"></nav><span class="hr"><span class="who" id="who"></span><button class="ib tt" data-thm="1" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tkmh"><rect width="24" height="24" fill="#fff"/><circle class="mc" cx="17" cy="7" r="6.5" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tkmh)"/><path class="rays" d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button></span></header>
-<div class="demo" id="demoBar">Preview with made-up demo patients. No real records.</div>
+<div id="dfx" aria-hidden="true"></div><div class="demo" id="demoBar">Preview with made-up demo patients. No real records.</div>
 <main id="view"><p>Loading…</p></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -431,10 +432,46 @@ const Live={org:null,user:null,
 /* ========== Sign-in, clinic choice and the public patient form ========== */
 const shell=on=>{document.body.classList.toggle('solo',!on);['header','nav','#demoBar'].forEach(s=>{const el=document.querySelector(s);if(el)el.style.display=on?'':'none'})};
 const splash=inner=>`<div class="splash"><div class="sp">${TKMARK()}<div class="wm">tarc<em>Keeper</em></div><p class="sp-tag">Records for your clinic, kept simple and private.</p><div class="sp-card">${inner}</div><p class="sp-foot"><span>Each clinic sees only its own records.</span><button class="ib tt" data-thm="1" aria-label="${isDark()?'Switch to light mode':'Switch to dark mode'}" title="${isDark()?'Switch to light mode':'Switch to dark mode'}"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tkms"><rect width="24" height="24" fill="#fff"/><circle class="mc" cx="17" cy="7" r="6.5" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tkms)"/><path class="rays" d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button></p></div></div>`;
+
+/* ========== Dot field: moire dots and faint tarcKeeper marks in empty space ==========
+   The base dot grid always stays visible; dots only ever grow from it. Marks are absent next to the content
+   and grow steeply toward the window edges. Everything sits on the same dot grid as the logo. */
+const DF=(()=>{const NS='http://www.w3.org/2000/svg';
+  const SEED=(Math.random()*4294967296)|0;const rnd=(i,j,s)=>{let h=(i*374761393+j*668265263+s*2246822519+SEED)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296};
+  const curve=t=>t<=0?0:t>=1?1:(Math.exp(4*t)-1)/(Math.exp(4)-1);
+  const mix=p=>`color-mix(in srgb,var(--dot) ${p.toFixed(1)}%,var(--bg))`;
+  function draw(svg,{ds,ox,oy,W,H,zoneL,zoneR,base}){
+    const tOf=x=>x<zoneL?(zoneL-x)/Math.max(zoneL,1):x>zoneR?(x-zoneR)/Math.max(W-zoneR,1):-1;
+    const G=[],i0=Math.floor(-ox/(4*ds))-1,j0=Math.floor(-oy/(4*ds))-1;
+    for(let j=j0;j<j0+H/(4*ds)+3;j++)for(let i=i0;i<i0+W/(4*ds)+3;i++){const cx=ox+i*4*ds,cy=oy+j*4*ds;
+      if(cx<ds||cx>W-ds||cy<ds*1.5||cy>H-ds)continue;if(!(tOf(cx-1.5*ds)>=0&&tOf(cx+1.5*ds)>=0))continue;
+      const t=cx<zoneL?(zoneL-cx-1.5*ds)/Math.max(zoneL-2.5*ds,1):(cx-zoneR-1.5*ds)/Math.max(W-zoneR-2.5*ds,1);
+      if(rnd(i,j,1)<curve(t)){const nb=G.filter(g=>Math.abs(g.cx-cx)<=4*ds+1&&Math.abs(g.cy-cy)<=4*ds+1).map(g=>g.q);const opts=[0,1,2,3].filter(q=>!nb.includes(q));const pool=opts.length?opts:[0,1,2,3];const q=pool[Math.floor(rnd(i,j,6)*pool.length)];
+        G.push({cx,cy,q,sx:[1,0,-1,0][q],sy:[0,1,0,-1][q],sc:.82+.3*rnd(i,j,2),rot:-8+8*(rnd(i,j,3)-.5)+q*90,p:6+3*rnd(i,j,4)})}}
+    const big=6.5/24*ds,b0=1.5;let o='';const i1=Math.floor(-ox/ds)-1,j1=Math.floor(-oy/ds)-1;
+    for(let j=j1;j<j1+H/ds+3;j++)for(let i=i1;i<i1+W/ds+3;i++){const x=ox+i*ds,y=oy+j*ds;if(x<0||x>W||y<0||y>H)continue;const inZone=tOf(x)<0;
+      if(inZone&&!base)continue;
+      const m=(Math.cos(x*.05+y*.012)+Math.cos(x*.046-y*.016)+2)/4;let r=inZone?b0:b0*(1+.9*m),p=12;
+      let own=null,inf=0;if(!inZone)for(const g of G){const dx=(x-g.cx)/ds,dy=(y-g.cy)/ds;if(Math.abs(dx)<=1.01&&Math.abs(dy)<=1.01){own=g;break}const d=Math.hypot(dx,dy);if(d<3.2)inf=Math.max(inf,Math.exp(-((d-1.2)**2)/1.1))}
+      if(own){if(Math.round((x-own.cx)/ds)===own.sx&&Math.round((y-own.cy)/ds)===own.sy)continue;r=big*own.sc*(.92+.16*rnd(i,j,5));p=own.p}else{r=r+(big*.55-r)*inf;p=12-3*inf}
+      if(!base&&r<b0+.15&&!own)continue;
+      o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" style="fill:${mix(p)}"/>`}
+    for(const g of G){const k=ds/24*g.sc,x=g.cx+g.sx*ds,y=g.cy+g.sy*ds,s=14*k,a=3.8*k;
+      o+=`<g transform="rotate(${g.rot.toFixed(1)} ${x} ${y})" style="stroke:${mix(g.p+2)};fill:var(--bg)" stroke-width="${(2.4*k).toFixed(2)}" stroke-linecap="round"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="${3.5*k}"/><path d="M${x-a} ${y}H${x+a}M${x} ${y-a}V${y+a}" fill="none"/></g>`}
+    svg.innerHTML=o}
+  const layer=(host,fixed)=>{let s=host.querySelector(':scope>svg.dfx');if(!s){s=document.createElementNS(NS,'svg');s.setAttribute('class','dfx');s.setAttribute('aria-hidden','true');s.style.cssText=`position:${fixed?'fixed':'absolute'};inset:0;width:100%;height:100%;pointer-events:none;z-index:0`;host.prepend(s)}return s};
+  function signin(){const sp=document.querySelector('.splash'),card=sp&&sp.querySelector('.sp-card');if(!card)return;const cs=getComputedStyle(sp),ds=parseFloat(cs.backgroundSize),[bx,by]=cs.backgroundPosition.split(' ').map(parseFloat);if(!ds)return;
+    const W=sp.clientWidth,H=sp.clientHeight,c=W/2,half=card.offsetWidth/2;
+    draw(layer(sp),{ds,ox:bx+ds/2,oy:by+ds/2,W,H,zoneL:c-half-ds*2,zoneR:c+half+ds*2,base:false})}
+  function sides(){const g=document.getElementById('dfx'),m=document.querySelector('main');if(!g||!m)return;
+    if(document.body.classList.contains('solo')){g.innerHTML='';return}
+    const ds=28,W=innerWidth,H=innerHeight,r=m.getBoundingClientRect();if(r.left<ds*3){g.innerHTML='';return}
+    const ox=r.left-ds*Math.floor(r.left/ds);draw(layer(g,true),{ds,ox,oy:ds,W,H,zoneL:r.left-ds/2,zoneR:r.right+ds/2,base:true})}
+  return{signin,sides}})();
 /* Line the sign-in page's dot pattern up with the logo: the logo is 3 pattern steps wide, so each of its 9 circles sits on a pattern dot */
 const alignDots=()=>{const s=document.querySelector('.splash'),m=s&&s.querySelector('.tkm');if(!m)return;const a=s.getBoundingClientRect(),b=m.getBoundingClientRect(),ds=b.width/3;if(!ds)return;
-  s.style.backgroundSize=ds+'px '+ds+'px';s.style.backgroundPosition=(b.left+b.width/2-a.left-ds/2)+'px '+(b.top+b.height/2-a.top-ds/2)+'px'};
-try{new MutationObserver(()=>requestAnimationFrame(alignDots)).observe(document.getElementById('view'),{childList:true});addEventListener('resize',alignDots);document.fonts&&document.fonts.ready.then(alignDots)}catch(e){}
+  s.style.backgroundSize=ds+'px '+ds+'px';s.style.backgroundPosition=(b.left+b.width/2-a.left-ds/2)+'px '+(b.top+b.height/2-a.top-ds/2)+'px';try{DF.signin()}catch(e){}};
+const fx=()=>{alignDots();try{DF.sides()}catch(e){}};try{new MutationObserver(()=>requestAnimationFrame(fx)).observe(document.getElementById('view'),{childList:true});let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fx,80)});document.fonts&&document.fonts.ready.then(alignDots)}catch(e){}
 function signInScreen(msg){shell(false);S.admin=false;S.viaMaster=false;$('#view').innerHTML=splash(`<h2>Sign in</h2><p class="mut" style="margin:0">Use the email your clinic gave you.</p>
   <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
   <button class="btn p">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login? Your clinic owner sets one up.')}</p>`);
