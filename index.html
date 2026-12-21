@@ -114,9 +114,10 @@ button.stat{cursor:pointer}button.stat:hover{border-color:var(--pri)}
 body.solo main{max-width:none;min-height:calc(100vh / var(--z,1));display:flex;flex-direction:column;justify-content:center;padding:16px}
 body.solo main:has(.splash){padding:0}
 body.solo main>.card{margin:0 auto!important;width:100%}
-.splash{flex:1;display:grid;place-items:center;padding:24px 16px;background-image:radial-gradient(circle,color-mix(in srgb,var(--dot) 14%,transparent) 1.3px,transparent 1.7px);background-size:24px 24px}
+.splash{flex:1;display:grid;place-items:center;padding:24px 16px;background-image:radial-gradient(circle,color-mix(in srgb,var(--dot) 14%,transparent) 1.3px,transparent 1.7px);background-size:var(--ds) var(--ds);--ds:24px}
+@media(min-width:1000px){.splash{--ds:28px}}
 .sp{width:100%;max-width:400px;text-align:center}
-.sp .tkm{width:68px;height:68px;display:block;margin:0 auto 16px}
+.sp .tkm{width:calc(var(--ds,24px)*3);height:calc(var(--ds,24px)*3);display:block;margin:0 auto 16px}
 .sp .wm{font-size:40px;line-height:1}
 .sp-tag{color:var(--mut);margin:10px 0 24px}
 .sp-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;text-align:left;box-shadow:0 1px 2px #0000000d,0 16px 40px -16px #00000029}
@@ -403,6 +404,10 @@ const Live={org:null,user:null,
 /* ========== Sign-in, clinic choice and the public patient form ========== */
 const shell=on=>{document.body.classList.toggle('solo',!on);['header','nav','#demoBar'].forEach(s=>{const el=document.querySelector(s);if(el)el.style.display=on?'':'none'})};
 const splash=inner=>`<div class="splash"><div class="sp">${TKMARK()}<div class="wm">tarc<em>Keeper</em></div><p class="sp-tag">Records for your clinic, kept simple and private.</p><div class="sp-card">${inner}</div><p class="sp-foot"><span>Each clinic sees only its own records.</span><button class="ib tt" data-thm="1" aria-label="${isDark()?'Switch to light mode':'Switch to dark mode'}" title="${isDark()?'Switch to light mode':'Switch to dark mode'}"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tkms"><rect width="24" height="24" fill="#fff"/><circle class="mc" cx="17" cy="7" r="6.5" fill="#000"/></mask><circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tkms)"/><path class="rays" d="M12 1.8v2.2M12 20v2.2M1.8 12H4M20 12h2.2M4.8 4.8l1.5 1.5M17.7 17.7l1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button></p></div></div>`;
+/* Line the sign-in page's dot pattern up with the logo: the logo is 3 pattern steps wide, so each of its 9 circles sits on a pattern dot */
+const alignDots=()=>{const s=document.querySelector('.splash'),m=s&&s.querySelector('.tkm');if(!m)return;const a=s.getBoundingClientRect(),b=m.getBoundingClientRect(),ds=b.width/3;if(!ds)return;
+  s.style.backgroundSize=ds+'px '+ds+'px';s.style.backgroundPosition=(b.left+b.width/2-a.left-ds/2)+'px '+(b.top+b.height/2-a.top-ds/2)+'px'};
+try{new MutationObserver(()=>requestAnimationFrame(alignDots)).observe(document.getElementById('view'),{childList:true});addEventListener('resize',alignDots);document.fonts&&document.fonts.ready.then(alignDots)}catch(e){}
 function signInScreen(msg){shell(false);S.admin=false;S.viaMaster=false;$('#view').innerHTML=splash(`<h2>Sign in</h2><p class="mut" style="margin:0">Use the email your clinic set up for you.</p>
   <form id="si"><label for="si_e">Email</label><input id="si_e" type="email" autocomplete="username" required><label for="si_p">Password</label><input id="si_p" type="password" autocomplete="current-password" required>
   <button class="btn p">Sign in</button></form><p class="mut" id="sim" style="margin:14px 0 0;text-align:center" role="status">${esc(msg||'No login yet? Your clinic owner sets one up for you.')}</p>`);
