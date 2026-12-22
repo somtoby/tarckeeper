@@ -401,7 +401,7 @@ R.patientform=async()=>{$('#view').innerHTML=`<p><button class="btn s" data-go="
   $('#xf').onclick=e=>{const c=e.target.closest('.chip');if(c)c.classList.toggle('on')};$('#xf').onsubmit=e=>{e.preventDefault();toast('In the live app this lands in "To check"')}};
 
 R.photos=async()=>{const ph=await api('photos');const lab=x=>x.status.startsWith('Waiting')?['Waiting to be read','draft']:['Ready to check',''];
-  $('#view').innerHTML=`<h1>Patients</h1>${ptabs('photos')}<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Add photos of paper forms</h2><p class="mut" style="margin:4px 0 0">Whole sheet, flat, good light. Or drop them in the Drive folder <b>01 photos</b>.</p></div><label class="btn p upl">Take or add photos<input type="file" accept="image/*" capture="environment" id="ph" multiple></label></div></div>
+  $('#view').innerHTML=`<h1>Patients</h1>${ptabs('photos')}<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Add photos of paper forms</h2><p class="mut" style="margin:4px 0 0">Whole sheet, flat, good light. Or drop them in the Drive folder <b>01 photos</b>.</p></div><label class="btn p upl">Take or add photos<input type="file" accept="image/*,application/pdf" id="ph" multiple></label></div></div>
   <div class="card"><h2>Photos received (${ph.length})</h2><p class="mut">Tap a photo to open it.</p><div class="phs">${ph.map(x=>{const[l,c]=lab(x);return `<button class="phc" data-photo="${esc(x.name)}"><div class="thumb">${sheetDraw(x)}</div><b>${esc(x.name)}</b><br><span class="mut">${esc(x.added)}</span><br><span class="pill ${c}">${l}</span></button>`}).join('')}</div></div>`;
   $('#ph').onchange=e=>toast(e.target.files.length+' photo(s) would upload to Drive in the live app')};
 
